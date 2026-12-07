@@ -63,8 +63,9 @@ def build(now: datetime | None = None) -> dict:
     sources = load_sources(str(ROOT / "sources.yaml"))
 
     raw, feed_health = fetch_all(sources, now)
-    items = clean(raw, now)
-    world = [i for i in items if i.region]
+    # World news must be fresh; sector feeds (maths, student policy) move slower, so keep 14 days.
+    world = clean([i for i in raw if i.region], now, max_age_hours=48)
+    items = world + clean([i for i in raw if i.sector], now, max_age_hours=14 * 24)
     clusters = cluster(world)
     heads = headlines(clusters)
     regions = regional(clusters, heads)
@@ -77,7 +78,7 @@ def build(now: datetime | None = None) -> dict:
         "alerts": alerts,
         "headlines": [headline_json(c) for c in heads],
         "regions": {r: [region_json(c, r) for c in cs] for r, cs in regions.items()},
-        "region_counts": {r: len(cs) for r, cs in regions.items()},
+        "region_counts": {r: sum(1 for c in clusters if r in c.regions and c not in heads) for r in REGIONS},
         "sectors": build_sectors(items, cfg),
         "markets": fetch_markets(cfg.get("markets") or []),
         "launch": fetch_next_launch(now),
