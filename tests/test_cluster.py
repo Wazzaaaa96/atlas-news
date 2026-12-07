@@ -1,0 +1,50 @@
+from datetime import datetime, timezone, timedelta
+from pipeline.cluster import cluster, headlines, regional, tokens
+from pipeline.models import Item, CONTINENT
+
+NOW = datetime(2026, 12, 7, 9, tzinfo=timezone.utc)
+
+
+def it(title, source, region, mins=0):
+    return Item(title=title, url=f"https://{source}.x/{abs(hash(title))}", summary="", source=source,
+                published=NOW - timedelta(minutes=mins), region=region, continent=CONTINENT[region])
+
+
+def test_same_event_clusters_across_outlets():
+    cs = cluster([
+        it("Magnitude 7.1 earthquake strikes off Japan coast, tsunami warning issued", "NHK", "east-asia"),
+        it("Japan earthquake: tsunami warning after 7.1 magnitude quake strikes coast", "BBC", "europe"),
+        it("Strong earthquake strikes Japan, tsunami warning issued", "CBC", "north-america"),
+        it("Brazil central bank raises interest rates again", "Folha", "latin-america"),
+    ])
+    sizes = sorted(len(c.items) for c in cs)
+    assert sizes == [1, 3]
+
+
+def test_unrelated_titles_do_not_cluster():
+    cs = cluster([it("Election results in Germany", "DW", "europe"),
+                  it("Football results in Germany weekend", "BBC", "europe")])
+    assert len(cs) == 2
+
+
+def test_same_outlet_counts_once():
+    items = [it(f"EU leaders agree new sanctions package on Russia {n}", "BBC", "europe", n) for n in range(3)]
+    c = cluster(items)[0]
+    assert len(c.items) == 3 and c.sources == {"BBC"} and c.continents == {"europe"}
+
+
+def test_headline_needs_three_continents():
+    three = [it("UN climate summit ends with deal on fossil fuels", s, r) for s, r in
+             [("BBC", "europe"), ("NHK", "east-asia"), ("CBC", "north-america")]]
+    two = [it("Ceasefire talks collapse in Sudan capital Khartoum", s, r) for s, r in
+           [("AJ", "mena"), ("M&G", "sub-saharan-africa")]]
+    cs = cluster(three + two)
+    hs = headlines(cs)
+    assert len(hs) == 1 and "climate" in hs[0].title.lower()
+    reg = regional(cs, hs)
+    assert any("Ceasefire" in c.title for c in reg["mena"])
+    assert all("climate" not in c.title.lower() for r in reg.values() for c in r)
+
+
+def test_tokens_drop_stopwords():
+    assert "the" not in tokens("The quake in the city")

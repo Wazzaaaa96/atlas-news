@@ -1,0 +1,39 @@
+from datetime import datetime, timezone
+from pathlib import Path
+from pipeline.fetch import parse_feed, clean
+from pipeline.models import Source
+
+NOW = datetime(2026, 12, 7, 9, 0, tzinfo=timezone.utc)
+SRC = Source(name="Ex", url="https://ex.com/rss", region="europe")
+RAW = Path("tests/fixtures/sample.xml").read_bytes()
+
+
+def test_html_is_stripped_and_entities_decoded():
+    items = parse_feed(RAW, SRC, NOW)
+    a = items[0]
+    assert a.title == "Quake hits & shakes city"
+    assert "<" not in a.summary and "onerror" not in a.summary
+    assert a.summary.startswith("A strong earthquake struck.")
+    assert a.continent == "europe" and a.region == "europe"
+
+
+def test_missing_date_uses_now():
+    items = parse_feed(RAW, SRC, NOW)
+    assert next(i for i in items if i.title == "Undated story").published == NOW
+
+
+def test_clean_drops_old_and_duplicates():
+    items = clean(parse_feed(RAW, SRC, NOW), NOW, max_age_hours=48)
+    titles = [i.title for i in items]
+    assert "Old story" not in titles
+    assert titles.count("Quake hits & shakes city") == 1
+
+
+def test_garbage_returns_empty():
+    assert parse_feed(b"<html>nope", SRC, NOW) == []
+    assert parse_feed(b"\x00\xff\x00", SRC, NOW) == []
+
+
+def test_summary_limited_to_three_sentences():
+    a = parse_feed(RAW, SRC, NOW)[0]
+    assert a.summary == "A strong earthquake struck. Thousands fled. Rescue is under way."

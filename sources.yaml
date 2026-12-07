@@ -1,0 +1,116 @@
+# Edit this file to add or remove outlets. No code changes needed.
+# region: north-america | latin-america | europe | mena | sub-saharan-africa | south-asia | east-asia | sea-oceania
+# Feeds with `sectors` feed the sector cards; feeds with `region` feed headlines and the map.
+
+regions:
+  north-america:
+    - {name: NPR, url: "https://feeds.npr.org/1004/rss.xml"}
+    - {name: CBC, url: "https://www.cbc.ca/webfeed/rss/rss-world"}
+    - {name: New York Times, url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"}
+    - {name: CBS News, url: "https://www.cbsnews.com/latest/rss/world"}
+  latin-america:
+    - {name: MercoPress, url: "https://en.mercopress.com/rss/"}
+    - {name: Buenos Aires Times, url: "https://www.batimes.com.ar/feed"}
+    - {name: Mexico News Daily, url: "https://mexiconewsdaily.com/feed/"}
+    - {name: Rio Times, url: "https://www.riotimesonline.com/feed/"}
+  europe:
+    - {name: BBC, url: "https://feeds.bbci.co.uk/news/world/rss.xml"}
+    - {name: Deutsche Welle, url: "https://rss.dw.com/rdf/rss-en-world"}
+    - {name: France 24, url: "https://www.france24.com/en/rss"}
+    - {name: The Guardian, url: "https://www.theguardian.com/world/rss"}
+    - {name: Euronews, url: "https://www.euronews.com/rss?level=theme&name=news"}
+  mena:
+    - {name: Al Jazeera, url: "https://www.aljazeera.com/xml/rss/all.xml"}
+    - {name: Times of Israel, url: "https://www.timesofisrael.com/feed/"}
+    - {name: Arab News, url: "https://www.arabnews.com/rss.xml"}
+    - {name: Middle East Eye, url: "https://www.middleeasteye.net/rss"}
+  sub-saharan-africa:
+    - {name: AllAfrica, url: "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"}
+    - {name: Mail & Guardian, url: "https://mg.co.za/feed/"}
+    - {name: News24, url: "https://feeds.news24.com/articles/news24/World/rss"}
+    - {name: Premium Times, url: "https://www.premiumtimesng.com/feed"}
+  south-asia:
+    - {name: The Hindu, url: "https://www.thehindu.com/news/international/feeder/default.rss"}
+    - {name: Dawn, url: "https://www.dawn.com/feeds/home"}
+    - {name: Times of India, url: "https://timesofindia.indiatimes.com/rssfeeds/296589292.cms"}
+    - {name: The Daily Star, url: "https://www.thedailystar.net/frontpage/rss.xml"}
+  east-asia:
+    - {name: NHK World, url: "https://www3.nhk.or.jp/nhkworld/en/news/feeds/"}
+    - {name: South China Morning Post, url: "https://www.scmp.com/rss/91/feed"}
+    - {name: Korea Herald, url: "https://www.koreaherald.com/common/rss_xml.php?ct=102"}
+    - {name: Japan Times, url: "https://www.japantimes.co.jp/feed/"}
+  sea-oceania:
+    - {name: CNA, url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311"}
+    - {name: ABC Australia, url: "https://www.abc.net.au/news/feed/51120/rss.xml"}
+    - {name: The Straits Times, url: "https://www.straitstimes.com/news/world/rss.xml"}
+    - {name: RNZ, url: "https://www.rnz.co.nz/rss/world.xml"}
+    - {name: Malay Mail, url: "https://www.malaymail.com/feed/rss/"}
+
+sectors:
+  ai:
+    - {name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}
+    - {name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/"}
+    - {name: MIT Technology Review, url: "https://www.technologyreview.com/topic/artificial-intelligence/feed"}
+    - {name: Ars Technica AI, url: "https://arstechnica.com/ai/feed/"}
+  markets:
+    - {name: CNBC Markets, url: "https://www.cnbc.com/id/15839069/device/rss/rss.html"}
+    - {name: MarketWatch, url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
+    - {name: Yahoo Finance, url: "https://finance.yahoo.com/news/rssindex"}
+  students:
+    - {name: DAAD, url: "https://www.daad.de/de/der-daad/kommunikation-publikationen/presse/pressemitteilungen/?type=9818", filter: germany}
+    - {name: Studis Online, url: "https://www.studis-online.de/rss/news.xml", filter: germany}
+    - {name: Tagesschau Bildung, url: "https://www.tagesschau.de/inland/gesellschaft/index~rss2.xml", filter: germany, keywords_required: true}
+    - {name: DW Germany, url: "https://rss.dw.com/rdf/rss-en-ger", filter: germany, keywords_required: true}
+    - {name: The PIE News, url: "https://thepienews.com/feed/", filter: global}
+    - {name: ICEF Monitor, url: "https://monitor.icef.com/feed/", filter: global}
+    - {name: University World News, url: "https://www.universityworldnews.com/rss.php", filter: global}
+    - {name: CIC News, url: "https://www.cicnews.com/feed", filter: pathways}
+    - {name: Schengen News, url: "https://schengen.news/feed/", filter: pathways}
+    - {name: Guardian Immigration, url: "https://www.theguardian.com/uk/immigration/rss", filter: pathways, keywords_required: true}
+  health:
+    - {name: WHO News, url: "https://www.who.int/rss-feeds/news-english.xml"}
+    - {name: STAT News, url: "https://www.statnews.com/feed/"}
+    - {name: Medical Xpress, url: "https://medicalxpress.com/rss-feed/"}
+  science:
+    - {name: Quanta Magazine, url: "https://www.quantamagazine.org/feed/"}
+    - {name: Phys.org, url: "https://phys.org/rss-feed/"}
+    - {name: ScienceDaily, url: "https://www.sciencedaily.com/rss/top/science.xml"}
+    - {name: NASA, url: "https://www.nasa.gov/news-release/feed/"}
+    - {name: ESA, url: "https://www.esa.int/rssfeed/Our_Activities/Space_Science"}
+    - {name: Space.com, url: "https://www.space.com/feeds/all", filter: space}
+  renewables:
+    - {name: Electrek, url: "https://electrek.co/feed/"}
+    - {name: CleanTechnica, url: "https://cleantechnica.com/feed/"}
+    - {name: Renewables Now, url: "https://renewablesnow.com/news/news_feed/?format=rss"}
+    - {name: PV Magazine, url: "https://www.pv-magazine.com/feed/"}
+
+# Keyword rules that sort sector items into filter buttons (lowercase, matched on title + summary).
+filters:
+  science:
+    space: [nasa, esa, spacex, rocket, launch, orbit, mars, moon, lunar, satellite, telescope, galaxy, asteroid, comet, astronaut, exoplanet, black hole, webb, solar system, nebula]
+    physics: [physics, physicist, quantum, particle, cern, collider, neutrino, photon, laser, superconduct, gravitational, dark matter, plasma, fusion, relativity, electron, atom]
+    maths: [math, mathematic, theorem, proof, conjecture, prime number, equation, geometry, topology, algebra, mathematician]
+  students:
+    germany: [student, studier, hochschule, universit, bafög, bafoeg, semester, studium, visa, visum, aufenthalt, einbürgerung, blue card, blaue karte, chancenkarte, opportunity card, daad, international]
+    pathways: [visa, residency, residence, permanent resid, citizenship, naturali, skilled worker, work permit, express entry, golden visa, passport, blue card, immigration rule, migration policy]
+
+# Countries watched for the Pathways filter. Items mentioning none of these are skipped.
+pathways_watchlist: [germany, netherlands, dutch, ireland, irish, sweden, norway, denmark, finland, canada, canadian, australia, australian, new zealand, uk, britain, british, schengen, eu ]
+
+# Recurring German study dates (month-day). Typical dates; check your own university.
+germany_deadlines:
+  - {date: "01-15", label: "Summer semester applications close (most universities, uni-assist)"}
+  - {date: "04-01", label: "Summer semester starts: submit BAföG application this month for full funding"}
+  - {date: "07-15", label: "Winter semester applications close (most universities, uni-assist)"}
+  - {date: "10-01", label: "Winter semester starts: submit BAföG application this month for full funding"}
+
+# Market figures shown on the Markets card (Yahoo Finance symbols).
+markets:
+  - {symbol: "^GSPC", label: "S&P 500"}
+  - {symbol: "^IXIC", label: "Nasdaq"}
+  - {symbol: "^GDAXI", label: "DAX"}
+  - {symbol: "^N225", label: "Nikkei"}
+  - {symbol: "^KLSE", label: "KLCI"}
+  - {symbol: "BZ=F", label: "Brent oil"}
+  - {symbol: "EURUSD=X", label: "EUR/USD"}
+  - {symbol: "BTC-USD", label: "Bitcoin"}
