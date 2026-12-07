@@ -49,15 +49,24 @@ def near_duplicate(a: frozenset, b: frozenset) -> bool:
 
 
 class Seen:
-    """Token sets of everything already shown on the page."""
+    """Everything already shown on the page: headline words and distinctive names (e.g. Eisenkot, Nvidia)."""
     def __init__(self):
         self.items: list[frozenset] = []
+        self.names: set[str] = set()
 
-    def dup(self, t: frozenset) -> bool:
-        return any(near_duplicate(t, o) for o in self.items)
+    def dup(self, t: frozenset, title: str = "") -> bool:
+        if any(near_duplicate(t, o) for o in self.items):
+            return True
+        return bool(title) and bool(_names(title) & self.names)
 
-    def add(self, t: frozenset) -> None:
+    def add(self, t: frozenset, title: str = "") -> None:
         self.items.append(t)
+        if title:
+            self.names |= _names(title)
+
+
+def _names(title: str) -> set[str]:
+    return {n for n in proper_nouns(title) if len(n) >= 5}
 
 
 @dataclass
@@ -218,13 +227,13 @@ def regional(clusters: list[Cluster], heads: list[Cluster], per_region: int = 30
     head_ids = {id(c) for c in heads}
     seen = seen or Seen()
     for h in heads:
-        seen.add(h.lead_tokens)
+        seen.add(h.lead_tokens, h.title)
     out: dict[str, list[Cluster]] = {r: [] for r in REGIONS}
     rest = [c for c in clusters if id(c) not in head_ids and c.place]
     rest.sort(key=lambda c: (c.score, max(i.published for i in c.items)), reverse=True)
     for c in rest:
-        if len(out[c.place]) < per_region and not seen.dup(c.lead_tokens):
-            seen.add(c.lead_tokens)
+        if len(out[c.place]) < per_region and not seen.dup(c.lead_tokens, c.title):
+            seen.add(c.lead_tokens, c.title)
             out[c.place].append(c)
     return out
 

@@ -6,9 +6,9 @@ from __future__ import annotations
 import re
 
 PLACES = {
-    "north-america": """United States|America|American|Americans|Washington|White House|Pentagon|Congress|Senate|
+    "north-america": """United States|America|American|Americans|Washington|White House|Congress|
         Trump|New York|California|Texas|Florida|Chicago|Los Angeles|Canada|Canadian|Ottawa|Toronto|Vancouver|
-        Quebec|Alberta|Ontario|Greenland|Alaska|Hawaii|Fort Hood|Wall Street|Fed|Federal Reserve""",
+        Quebec|Alberta|Ontario|Greenland|Alaska|Hawaii|Fort Hood|Wall Street|Fed|Federal Reserve|Pentagon""",
     "latin-america": """Mexico|Mexican|Brazil|Brazilian|Argentina|Argentine|Argentinian|Chile|Chilean|Colombia|
         Colombian|Peru|Peruvian|Venezuela|Venezuelan|Ecuador|Bolivia|Paraguay|Uruguay|Cuba|Cuban|Haiti|Haitian|
         Guatemala|Honduras|El Salvador|Nicaragua|Costa Rica|Panama|Dominican Republic|Puerto Rico|Jamaica|
@@ -32,16 +32,20 @@ PLACES = {
         Eritrea|Burundi|Sahel|Tinubu|Ramaphosa""",
     "south-asia": """India|Indian|New Delhi|Delhi|Mumbai|Modi|Pakistan|Pakistani|Islamabad|Karachi|Lahore|
         Afghanistan|Afghan|Kabul|Taliban|Bangladesh|Bangladeshi|Dhaka|Nepal|Kathmandu|Sri Lanka|Sri Lankan|
-        Colombo|Bhutan|Maldives|Kashmir|Balochistan""",
+        Colombo|Bhutan|Maldives|Kashmir|Balochistan|Karnataka|Kerala|Tamil Nadu|Bihar|Punjab|Bengal|
+        Gujarat|Maharashtra|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Sindh|Khyber|Rawalpindi|Reko Diq""",
     "east-asia": """China|Chinese|Beijing|Shanghai|Hong Kong|Xi Jinping|Xi|Taiwan|Taiwanese|Taipei|Japan|Japanese|
-        Tokyo|Osaka|South Korea|North Korea|Korean|Seoul|Pyongyang|Kim Jong Un|Mongolia""",
+        Tokyo|Osaka|South Korea|North Korea|Korean|Koreans|S. Korean|Seoul|Busan|Pyongyang|Kim Jong Un|Mongolia|KBO|HK|
+        Shenzhen|Guangzhou|Lee Jae-myung""",
     "sea-oceania": """Malaysia|Malaysian|Kuala Lumpur|Anwar|Singapore|Singaporean|Indonesia|Indonesian|Jakarta|
         Thailand|Thai|Bangkok|Vietnam|Vietnamese|Hanoi|Philippines|Philippine|Filipino|Manila|Myanmar|Burma|
         Cambodia|Cambodian|Laos|Brunei|Timor|ASEAN|Australia|Australian|Australians|Sydney|Melbourne|Canberra|
-        New Zealand|NZ|Auckland|Wellington|Papua New Guinea|Fiji|Pacific Islands|Sabah|Sarawak|Johor|MH370""",
+        New Zealand|NZ|Auckland|Wellington|Papua New Guinea|Fiji|Pacific Islands|Sabah|Sarawak|Johor|MH370|Marcos|Duterte|Mindanao|Cebu|Davao|Penang|Bali|Queensland|Victoria""",
 }
 
-_ACRONYMS = {"UK", "EU", "UAE", "DRC", "NZ", "US", "U.S.", "NATO", "ASEAN", "Fed"}
+_ACRONYMS = {"UK", "EU", "UAE", "DRC", "NZ", "US", "U.S.", "NATO", "ASEAN", "Fed", "HK", "KBO"}
+# Generic US words appear in stories from everywhere, so they count for less.
+_WEAK = re.compile(r"(?<![\w.])(US|U\.S\.|Fed|America|American|Americans|Washington|Trump)(?![\w])", re.I)
 
 
 def _compile(words: list[str]) -> tuple[re.Pattern, re.Pattern | None]:
@@ -65,13 +69,18 @@ def _hits(text: str, region: str) -> list[int]:
 
 
 def place_of(title: str, summary: str, fallback: str | None) -> str | None:
-    """Region the story is about. Title mentions count 3x; ties go to the earliest title mention."""
+    """Region the story is about. Title mentions count 3x (generic US words 1x); the outlet's
+    home region gets a small bonus when it is mentioned at all; ties go to the earliest title mention."""
     best, best_key = fallback, (0, 0)
     for r in PLACES:
         t, s = _hits(title, r), _hits(summary, r)
-        score = 3 * len(t) + len(s)
-        if score == 0:
+        if not t and not s:
             continue
+        weak_t = len(_WEAK.findall(title)) if r == "north-america" else 0
+        weak_s = len(_WEAK.findall(summary)) if r == "north-america" else 0
+        score = 3 * (len(t) - weak_t) + weak_t + (len(s) - weak_s) + 0.5 * weak_s
+        if r == fallback:
+            score += 2
         key = (score, -(min(t) if t else 10_000))
         if key > best_key:
             best, best_key = r, key

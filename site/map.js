@@ -3,9 +3,9 @@ import { DOTS, MAP_W, MAP_H, DOT_R, MAP_REGIONS } from "./map-data.js";
 
 // Label anchor per region (lon, lat).
 export const REGION_LABEL = {
-  "north-america": [-100, 50], "latin-america": [-60, -12], "europe": [20, 52],
-  "mena": [25, 26], "sub-saharan-africa": [22, -5], "south-asia": [78, 22],
-  "east-asia": [105, 36], "sea-oceania": [133, -24],
+  "north-america": [-100, 50], "latin-america": [-60, -12], "europe": [30, 56],
+  "mena": [18, 29], "sub-saharan-africa": [24, -8], "south-asia": [79, 15],
+  "east-asia": [112, 42], "sea-oceania": [133, -24],
 };
 
 export const REGION_NAME = {
@@ -23,7 +23,8 @@ export function buildMap(svg, counts, onPick) {
   svg.setAttribute("viewBox", `0 0 ${MAP_W} ${MAP_H}`);
   svg.textContent = "";
   const vals = MAP_REGIONS.map((r) => counts[r] || 0);
-  const max = Math.max(...vals), min = Math.min(...vals);
+  const order = [...MAP_REGIONS].sort((a, b) => (counts[a] || 0) - (counts[b] || 0));
+  const rank = Object.fromEntries(order.map((r, i) => [r, i]));
   const groups = {};
   for (const region of MAP_REGIONS) {
     const g = document.createElementNS(NS, "g");
@@ -32,7 +33,7 @@ export function buildMap(svg, counts, onPick) {
     g.setAttribute("tabindex", "0");
     g.setAttribute("role", "button");
     g.setAttribute("aria-label", `${REGION_NAME[region]}: ${counts[region] || 0} stories`);
-    g.style.setProperty("--heat", (0.15 + 0.85 * ((counts[region] || 0) - min) / Math.max(1, max - min)).toFixed(2)); // busiest region brightest
+    g.style.setProperty("--heat", (0.1 + 0.9 * rank[region] / (MAP_REGIONS.length - 1)).toFixed(2)); // busiest region brightest, evenly stepped
     g.addEventListener("click", () => onPick(region));
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(region); } });
     groups[region] = g;

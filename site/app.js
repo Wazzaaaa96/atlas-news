@@ -53,7 +53,7 @@ function reach(continents) {
     dots.append(i);
   }
   wrap.title = `Reported in ${continents.map((c) => CONTINENT_LABEL[c] || c).join(", ")}`;
-  wrap.append(dots, el("span", null, `${continents.length}/7`));
+  wrap.append(dots, el("span", null, `${continents.length} of 7 continents`));
   return wrap;
 }
 
@@ -97,7 +97,7 @@ function leadStory(h) {
   if (h.framings?.length > 1) {
     const right = el("div");
     right.append(el("p", "framings-title", "How the world reports it"));
-    right.append(framingsList(h.framings.slice(0, 4)));
+    right.append(framingsList(h.framings.slice(0, 3)));
     node.append(right);
   }
   return node;
@@ -107,7 +107,7 @@ function withFramings(h) {
   const node = story(h);
   if (h.framings?.length > 1) {
     const d = el("details", "more-framings");
-    d.append(el("summary", null, `How ${h.framings.length} regions report it`));
+    d.append(el("summary", null, "Compare headlines by region"));
     d.append(framingsList(h.framings));
     node.append(d);
   }
@@ -124,7 +124,7 @@ function renderAlerts(alerts) {
   const list = el("div", "alert-list");
   for (const a of alerts.slice(0, 4)) {
     const l = link(a.title, a.url, "alert");
-    l.append(el("span", "mono", `${a.source} · ${clock(a.time)}`));
+    l.append(el("span", "mono", `${a.source} · ${ago(a.time)}`));
     list.append(l);
   }
   inner.append(list);
@@ -209,7 +209,7 @@ function launch(l) {
     const ms = new Date(l.time) - Date.now();
     if (ms <= 0) { cd.textContent = "Launch window open"; return; }
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
-    cd.textContent = `T−${d ? ` ${d}d` : ""} ${h}h ${String(m).padStart(2, "0")}m`;
+    cd.textContent = `T−${d ? `${d}d ` : ""}${h}h ${String(m).padStart(2, "0")}m`;
   };
   tick(); setInterval(tick, 30000);
   box.append(cd);

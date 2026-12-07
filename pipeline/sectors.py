@@ -38,7 +38,7 @@ def _pick(items: list[Item], n: int = PER_FILTER, seen: Seen | None = None) -> l
     out, toks = [], []
     for i in sorted(items, key=lambda x: x.published, reverse=True):
         t = tokens(i.title)
-        if any(near_duplicate(t, o) for o in toks) or (seen and seen.dup(t)):
+        if any(near_duplicate(t, o) for o in toks) or (seen and seen.dup(t, i.title)):
             continue
         toks.append(t); out.append(i.to_json())
         if len(out) == n:

@@ -13,7 +13,10 @@ UA = "Mozilla/5.0 (compatible; personal-news-dashboard/1.0)"
 _TAG = re.compile(r"<[^>]+>")
 _WS = re.compile(r"\s+")
 # Wire datelines like "BANJUL, Dec 6 (Reuters) - " or "Dec 6 - " at the start of a summary.
-_DATELINE = re.compile(r"^(?:[A-Z][A-Z .'-]{2,40},\s*)?(?:[A-Z][a-z]{2,8}\.? \d{1,2},?\s*)?(?:\([^)]{2,30}\)\s*)?[-–—]\s+")
+_DATELINE = re.compile(r"^(?:[A-Z][A-Z .'-]{2,40},\s*)?(?:[A-Z][a-z]{2,8}\.? \d{1,2},?\s*)?(?:\([^)]{2,30}\)\s*)?[-–—]{1,2}\s+")
+# Things in news feeds that are not news: show listings, photo galleries, opinion, price-target notes.
+_JUNK = re.compile(r"^(\d{1,2}/\d{1,2}:|photos? of the|here's the latest|watch:|live:|listen:|podcast|opinion:|"
+                   r"quiz:|crossword)|price target|stock target|upgrades .* to (buy|outperform)|downgrades ", re.I)
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])")
 
 
@@ -54,7 +57,7 @@ def parse_feed(raw: bytes, source: Source, now: datetime) -> list[Item]:
     for e in parsed.entries:
         title = strip_html(e.get("title", ""))
         url = e.get("link", "")
-        if not title or not url.startswith(("http://", "https://")):
+        if not title or not url.startswith(("http://", "https://")) or _JUNK.search(title):
             continue
         raw_summary = strip_html(e.get("summary", "") or e.get("description", ""))
         if raw_summary.lower().startswith(title.lower()):  # some feeds repeat the headline first

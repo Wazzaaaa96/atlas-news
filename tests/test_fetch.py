@@ -55,3 +55,11 @@ def test_wire_datelines_removed_from_summary():
     assert _DATELINE.sub("", "BANJUL, Dec 6 (Reuters) - Gambia's leader won.") == "Gambia's leader won."
     assert _DATELINE.sub("", "Dec 6 - A preliminary assessment.") == "A preliminary assessment."
     assert _DATELINE.sub("", "Officials said - nothing") == "Officials said - nothing"
+
+
+def test_junk_titles_and_double_dash_datelines():
+    from pipeline.fetch import _JUNK, _DATELINE
+    for t in ["12/6: Face the Nation", "Photos of the week", "Opinion: Six governors", "Comfort Systems stock price target cut"]:
+        assert _JUNK.search(t), t
+    assert not _JUNK.search("Japan approves record defence budget")
+    assert _DATELINE.sub("", "SEOUL, Dec. 7 (Yonhap) -- The won rose.") == "The won rose."

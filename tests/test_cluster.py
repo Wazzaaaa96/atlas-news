@@ -104,3 +104,12 @@ def test_name_merge_does_not_chain_unrelated_stories():
     cs = cluster(eastern_cape + eastern_leb + gambia)
     big = max(cs, key=lambda c: len(c.items))
     assert all("marbles" in i.title for i in big.items)
+
+
+def test_same_named_person_appears_once_on_page():
+    heads = [it("Gadi Eisenkot says he has formed a government", s, r) for s, r in
+             [("BBC", "europe"), ("NHK", "east-asia"), ("CBC", "north-america")]]
+    follow = [it("History shows Eisenkot shouldn't celebrate yet", "NYT", "north-america")]
+    cs = cluster(heads + follow)
+    reg = regional(cs, headlines(cs))
+    assert not any("Eisenkot" in c.title for r in reg.values() for c in r)

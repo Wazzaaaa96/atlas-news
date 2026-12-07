@@ -19,3 +19,10 @@ def test_word_boundaries():
     assert place_of("Indiana floods", "", "europe") == "europe"
     assert place_of("Niger junta", "", None) == "sub-saharan-africa"
     assert place_of("USB standard update", "", "europe") == "europe"
+
+
+def test_generic_us_mentions_do_not_steal_foreign_stories():
+    assert place_of("S. Korean won strengthens against U.S. dollar ahead of Fed meeting", "", "east-asia") == "east-asia"
+    assert place_of("Senate panel disposes of privilege motion against Aleem Khan", "", "south-asia") == "south-asia"
+    assert place_of("Morning session of Karnataka Assembly washed out", "", "north-america") == "south-asia"
+    assert place_of("Trump signs order on tariffs", "", "europe") == "north-america"

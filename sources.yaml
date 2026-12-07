@@ -67,7 +67,6 @@ sectors:
   markets:
     - {name: CNBC Markets, url: "https://www.cnbc.com/id/15839069/device/rss/rss.html"}
     - {name: MarketWatch, url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
-    - {name: Investing.com, url: "https://www.investing.com/rss/news.rss"}
     - {name: FT Markets, url: "https://www.ft.com/markets?format=rss"}
   students:
     - {name: ZEIT Campus, url: "https://newsfeed.zeit.de/campus/index", filter: germany}
@@ -106,7 +105,7 @@ filters:
     physics: [physics, physicist, quantum, particle, cern, collider, neutrino, photon, laser, superconduct, gravitational, dark matter, plasma, fusion, relativity, electron, atom]
     maths: [math, mathematic, theorem, proof, conjecture, prime number, equation, geometry, topology, algebra, mathematician]
   students:
-    germany: [student, studier, hochschule, universit, bafög, bafoeg, semester, studium, visa, visum, aufenthalt, einbürgerung, blue card, blaue karte, chancenkarte, opportunity card, daad, international]
+    germany: [student, studier, hochschule, universit, bafög, bafoeg, semester, studium, visa, visum, aufenthalt, einbürgerung, blue card, blaue karte, chancenkarte, opportunity card, daad]
     pathways: [visa, residency, residence, permanent resid, citizenship, naturali, skilled worker, work permit, express entry, golden visa, passport, blue card, immigration rule, migration policy]
 
 # Countries watched for the Pathways filter. Items mentioning none of these are skipped.
