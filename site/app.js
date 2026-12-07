@@ -25,7 +25,6 @@ const SHORT_REGION = {
   "north-america": "N. America", "latin-america": "Latin America", europe: "Europe", mena: "Middle East",
   "sub-saharan-africa": "Africa", "south-asia": "South Asia", "east-asia": "East Asia", "sea-oceania": "SE Asia",
 };
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
 const plateNo = (r) => MAP_REGIONS.indexOf(r) + 1;
 const reports = (n) => `${n} ${n === 1 ? "report" : "reports"}`;
 const SECTORS = [
@@ -311,7 +310,7 @@ function renderSectors(data) {
   for (const [idx, [key, label, filters]] of SECTORS.entries()) {
     const sec = data.sectors?.[key] || {};
     const block = el("section", "sector");
-    block.append(el("h3", null, `Plate ${ROMAN[MAP_REGIONS.length + idx]}: ${label}`));
+    block.append(el("h3", null, label));
     const tabs = filters ? el("div", "ftabs", null) : null;
     if (tabs) { tabs.setAttribute("role", "tablist"); block.append(tabs); }
     const extra = el("div", "extra");
@@ -394,8 +393,14 @@ async function main() {
     const [today, week, health] = await Promise.all([
       getJSON("data/today.json"), getJSON("data/week.json").catch(() => null), getJSON("data/health.json").catch(() => null),
     ]);
-    const stamp = `Updated ${ago(today.generated)}`;
-    $("#status").textContent = stamp; $("#status").title = new Date(today.generated).toLocaleString();
+    // Keep the stamp honest while the page stays open, and say so if hourly updates have stalled.
+    const stamp = () => {
+      const late = Date.now() - new Date(today.generated) > 150 * 60000;
+      $("#status").textContent = late ? `Last update ${ago(today.generated)}, the next one is late` : `Updated ${ago(today.generated)}`;
+      $("#status").classList.toggle("late", late);
+    };
+    stamp(); setInterval(stamp, 60000);
+    $("#status").title = new Date(today.generated).toLocaleString();
     $("#datestamp").textContent = longDate(today.generated);
     renderAlerts(today.alerts);
     renderHeadlines(today.headlines || []);

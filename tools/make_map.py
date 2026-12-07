@@ -10,14 +10,16 @@ LAT_MAX, LAT_MIN = 80, -56
 
 R = {
  "north-america": "United States of America|Canada|Greenland|Bermuda|St. Pierre and Miquelon",
- "latin-america": "Mexico|Guatemala|Belize|Honduras|El Salvador|Nicaragua|Costa Rica|Panama|Cuba|Haiti|Dominican Rep.|Jamaica|Bahamas|Puerto Rico|Trinidad and Tobago|Colombia|Venezuela|Guyana|Suriname|Ecuador|Peru|Brazil|Bolivia|Paraguay|Chile|Argentina|Uruguay|Falkland Is.|Barbados|St. Lucia|Grenada|St. Vin. and Gren.|Antigua and Barb.|Dominica|St. Kitts and Nevis|Turks and Caicos Is.|Cayman Is.|Aruba|Curaçao|Br. Virgin Is.|U.S. Virgin Is.|S. Geo. and the Is.",
+ "latin-america": "Mexico|Guatemala|Belize|Honduras|El Salvador|Nicaragua|Costa Rica|Panama|Cuba|Haiti|Dominican Rep.|Jamaica|Bahamas|Puerto Rico|Trinidad and Tobago|Colombia|Venezuela|Guyana|Suriname|Ecuador|Peru|Brazil|Bolivia|Paraguay|Chile|Argentina|Uruguay|Falkland Is.|Barbados|St. Lucia|Grenada|St. Vin. and Gren.|Antigua and Barb.|Dominica|St. Kitts and Nevis|Turks and Caicos Is.|Cayman Is.|Aruba|Curaçao|Br. Virgin Is.|U.S. Virgin Is.|S. Geo. and the Is.|Anguilla|British Virgin Is.|Saint Lucia|Montserrat|Sint Maarten|St-Barthélemy|St-Martin",
  "mena": "Morocco|W. Sahara|Algeria|Tunisia|Libya|Egypt|Sudan|Israel|Palestine|Lebanon|Syria|Jordan|Iraq|Iran|Saudi Arabia|Yemen|Oman|United Arab Emirates|Qatar|Bahrain|Kuwait|Turkey|Cyprus|N. Cyprus|Mauritania",
- "south-asia": "India|Pakistan|Afghanistan|Bangladesh|Nepal|Bhutan|Sri Lanka|Maldives",
+ "south-asia": "Siachen Glacier|India|Pakistan|Afghanistan|Bangladesh|Nepal|Bhutan|Sri Lanka|Maldives",
  "east-asia": "China|Mongolia|Japan|South Korea|North Korea|Taiwan|Hong Kong|Macao",
- "sea-oceania": "Myanmar|Thailand|Laos|Cambodia|Vietnam|Malaysia|Singapore|Indonesia|Philippines|Brunei|Timor-Leste|Papua New Guinea|Australia|New Zealand|Fiji|Solomon Is.|Vanuatu|New Caledonia|Samoa|Tonga|Kiribati|Micronesia|Palau|Marshall Is.|Fr. Polynesia|Guam|N. Mariana Is.|Nauru|Tuvalu|Cook Is.|Niue|Wallis and Futuna Is.|Am. Samoa|Norfolk Island|Pitcairn Is.",
+ "sub-saharan-africa": "Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cameroon|Central African Rep.|Chad|Comoros|Congo|Côte d'Ivoire|Dem. Rep. Congo|Djibouti|Eq. Guinea|Eritrea|Ethiopia|Gabon|Gambia|Ghana|Guinea|Guinea-Bissau|Kenya|Lesotho|Liberia|Madagascar|Malawi|Mali|Mauritius|Mozambique|Namibia|Niger|Nigeria|Rwanda|S. Sudan|Saint Helena|Senegal|Seychelles|Sierra Leone|Somalia|Somaliland|South Africa|São Tomé and Principe|Tanzania|Togo|Uganda|Zambia|Zimbabwe|eSwatini",
+ "sea-oceania": "Ashmore and Cartier Is.|American Samoa|Myanmar|Thailand|Laos|Cambodia|Vietnam|Malaysia|Singapore|Indonesia|Philippines|Brunei|Timor-Leste|Papua New Guinea|Australia|New Zealand|Fiji|Solomon Is.|Vanuatu|New Caledonia|Samoa|Tonga|Kiribati|Micronesia|Palau|Marshall Is.|Fr. Polynesia|Guam|N. Mariana Is.|Nauru|Tuvalu|Cook Is.|Niue|Wallis and Futuna Is.|Am. Samoa|Norfolk Island|Pitcairn Is.",
 }
 NAME2REG = {n: r for r, names in R.items() for n in names.split("|")}
-AFRICA_BOX = lambda lon, lat: -20 <= lon <= 55 and -36 <= lat <= 20
+# Remote territories that belong to no news region (and would scatter stray dots).
+SKIP = {"Antarctica", "Br. Indian Ocean Ter.", "Indian Ocean Ter.", "Fr. S. Antarctic Lands", "Heard I. and McDonald Is."}
 
 
 def decode(topo):
@@ -52,13 +54,17 @@ def inside(x, y, ring):
 
 
 def region_for(name, lon, lat):
+    if name in SKIP:
+        return None
+    # Overseas parts of European states sit with their neighbours: French Guiana, the Dutch
+    # Caribbean, Réunion and Mayotte.
+    if name in ("France", "Netherlands") and lon < -30:
+        return "latin-america"
+    if name == "France" and lat < 0 and 30 < lon < 60:
+        return "sub-saharan-africa"
     if name in NAME2REG:
         return NAME2REG[name]
-    if name == "Antarctica":
-        return None
-    if AFRICA_BOX(lon, lat):
-        return "sub-saharan-africa"
-    return "europe"  # Europe, Russia, Caucasus, Central Asia
+    return "europe"  # every remaining country: Europe, Russia, the Caucasus, Central Asia
 
 
 def main(path):

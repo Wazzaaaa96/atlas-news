@@ -222,3 +222,5 @@ a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
   .health { columns: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .region-list.swap { animation: none; } }
+
+#status.late { color: var(--verm); }

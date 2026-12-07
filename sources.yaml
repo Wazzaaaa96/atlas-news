@@ -122,8 +122,8 @@ germany_deadlines:
 markets:
   - {symbol: "^GSPC", label: "S&P 500"}
   - {symbol: "^IXIC", label: "Nasdaq"}
-  - {symbol: "GC=F", label: "Gold (oz)"}
-  - {symbol: "SI=F", label: "Silver (oz)"}
+  - {symbol: "GC=F", label: "Gold (kg)", multiply: 32.1507466}  # troy ounces per kilogram
+  - {symbol: "SI=F", label: "Silver (kg)", multiply: 32.1507466}
   - {symbol: "BZ=F", label: "Brent oil"}
   - {symbol: "EURUSD=X", label: "EUR/USD"}
   - {symbol: "EURCHF=X", label: "EUR/CHF"}

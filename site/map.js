@@ -4,7 +4,7 @@ import { DOTS, MAP_W, MAP_H, DOT_R, MAP_REGIONS } from "./map-data.js";
 // Label anchor per region (lon, lat).
 export const REGION_LABEL = {
   "north-america": [-100, 50], "latin-america": [-60, -12], "europe": [30, 56],
-  "mena": [18, 29], "sub-saharan-africa": [24, -8], "south-asia": [70, 16],
+  "mena": [18, 29], "sub-saharan-africa": [24, -8], "south-asia": [74, 9],
   "east-asia": [108, 44], "sea-oceania": [133, -24],
 };
 
@@ -62,7 +62,7 @@ export function buildMap(svg, counts, onPick) {
   }
   // Labels on top of all dots: short name and count; styling lives in style.css.
   const SHORT = { "north-america": "N. America", "latin-america": "Latin America", "europe": "Europe",
-    "mena": "Middle East", "sub-saharan-africa": "Africa", "south-asia": "South Asia",
+    "mena": "Middle East", "sub-saharan-africa": "Africa", "south-asia": "S. Asia",
     "east-asia": "East Asia", "sea-oceania": "SE Asia" };
   for (const region of MAP_REGIONS) {
     const [lo, la] = REGION_LABEL[region];
