@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import feedparser
-import requests
 
-from .fetch import UA, _date, strip_html
+from .fetch import _date, strip_html
+from .net import get
 
 GDACS = "https://www.gdacs.org/xml/rss.xml"
 USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
@@ -62,8 +62,7 @@ def fetch_alerts(now: datetime) -> tuple[list[dict], dict[str, dict]]:
             ("WHO outbreak news", WHO, lambda r: parse_who(r.json(), now))]
     for name, url, parse in jobs:
         try:
-            r = requests.get(url, timeout=20, headers={"User-Agent": UA})
-            r.raise_for_status()
+            r = get(url, timeout=20)
             found = parse(r)
             alerts.extend(found)
             health[name] = {"ok": True, "count": len(found), "error": None, "url": url}

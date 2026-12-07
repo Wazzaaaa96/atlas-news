@@ -4,7 +4,7 @@ from datetime import datetime
 
 import requests
 
-from .fetch import UA
+from .net import get
 
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=5d&interval=1d"
 LAUNCHES = "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=5&mode=list"
@@ -14,9 +14,7 @@ def fetch_markets(symbols: list[dict]) -> list[dict] | None:
     out = []
     for s in symbols:
         try:
-            r = requests.get(YAHOO.format(sym=requests.utils.quote(s["symbol"])), timeout=15,
-                             headers={"User-Agent": UA})
-            r.raise_for_status()
+            r = get(YAHOO.format(sym=requests.utils.quote(s["symbol"])), timeout=15)
             res = r.json()["chart"]["result"][0]
             meta = res["meta"]
             closes = [c for c in res["indicators"]["quote"][0].get("close", []) if c is not None]
@@ -46,7 +44,7 @@ def parse_next_launch(data: dict, now: datetime) -> dict | None:
 
 def fetch_next_launch(now: datetime) -> dict | None:
     try:
-        r = requests.get(LAUNCHES, timeout=15, headers={"User-Agent": UA})
+        r = get(LAUNCHES, timeout=15)
         r.raise_for_status()
         return parse_next_launch(r.json(), now)
     except Exception:

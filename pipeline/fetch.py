@@ -9,7 +9,7 @@ import requests
 from .models import Item, Source
 
 log = logging.getLogger(__name__)
-UA = "Mozilla/5.0 (compatible; personal-news-dashboard/1.0)"
+from .net import UA, get  # noqa: F401
 _TAG = re.compile(r"<[^>]+>")
 _WS = re.compile(r"\s+")
 # Wire datelines like "BANJUL, Dec 6 (Reuters) - " or "Dec 6 - " at the start of a summary.
@@ -147,7 +147,7 @@ def clean(items: list[Item], now: datetime, max_age_hours: int = 48) -> list[Ite
 def fetch_one(source: Source, now: datetime) -> tuple[list[Item], dict]:
     start = time.time()
     try:
-        r = requests.get(source.url, timeout=15, headers={"User-Agent": UA})
+        r = get(source.url, timeout=15)
         r.raise_for_status()
         items = parse_feed(r.content, source, now)
         status = {"ok": bool(items), "count": len(items),
