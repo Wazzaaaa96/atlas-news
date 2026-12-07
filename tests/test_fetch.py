@@ -73,3 +73,12 @@ def test_image_from_media_content_and_img_tag():
     assert _image({"media_thumbnail": [{"url": "http://insecure.com/a.jpg"}]}) is None
     assert _image({"enclosures": [{"type": "image/jpeg", "href": "https://x.com/e.jpg"}]}) == "https://x.com/e.jpg"
     assert _image({}) is None
+
+
+def test_small_photos_are_upgraded_or_dropped():
+    from pipeline.fetch import _image, url_width
+    bbc = "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/x.jpg"
+    assert _image({"media_thumbnail": [{"url": bbc, "width": "240"}]}) == "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/x.jpg"
+    assert _image({"media_content": [{"url": "https://static.srpcdigital.com/styles/414x217/public/a.jpg"}]}) is None
+    assert url_width("https://s.france24.com/media/display/x/w:1024/p:16x9/a.jpg") == 1024
+    assert url_width("https://cdn.dailymaverick.co.za/i/abc=/800x0/smart/a.jpg") == 800

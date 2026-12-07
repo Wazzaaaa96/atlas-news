@@ -136,7 +136,9 @@ function leadStory(s) {
     const img = document.createElement("img");
     img.src = s.image; img.alt = ""; img.decoding = "async";
     img.referrerPolicy = "no-referrer";
-    img.addEventListener("error", () => { fig.remove(); box.classList.remove("has-photo"); });
+    const drop = () => { fig.remove(); box.classList.remove("has-photo"); };
+    img.addEventListener("error", drop);
+    img.addEventListener("load", () => { if (img.naturalWidth < 700) drop(); }); // too small to stay sharp
     fig.append(img, el("figcaption", null, `Photograph via ${s.photo_source || s.source}`));
     body.append(fig);
     box.classList.add("has-photo");
@@ -409,3 +411,10 @@ async function main() {
 
 main();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// Keep an open tab current: reload when it comes back into view after the hourly update window,
+// and every 30 minutes while it stays visible.
+const loadedAt = Date.now();
+const stale = () => Date.now() - loadedAt > 30 * 60000;
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && stale()) location.reload(); });
+setInterval(() => { if (document.visibilityState === "visible" && stale()) location.reload(); }, 5 * 60000);

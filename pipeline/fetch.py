@@ -69,10 +69,43 @@ def _image(e) -> str | None:
     m = _IMG_SRC.search(html)
     if m:
         cands.append((0, m.group(1)))
-    for _, url in sorted(cands, key=lambda c: -c[0]):
+    ok = []
+    for w, url in cands:
         if url and url.startswith("https://") and not re.search(r"pixel|1x1|spacer|feedburner|doubleclick", url, re.I):
-            return url
-    return None
+            url = sharpen(url)
+            ok.append((max(w, url_width(url)), url))
+    if not ok:
+        return None
+    w, url = max(ok, key=lambda c: c[0])
+    return url if w == 0 or w >= MIN_PHOTO_WIDTH else None
+
+
+MIN_PHOTO_WIDTH = 700  # anything narrower looks blurry at lead-story size
+
+_WIDTH_HINTS = [re.compile(p) for p in (
+    r"[/:_,=]w[:_=]?(\d{3,4})\b",        # w:1024, w_830, w=900
+    r"[?&]width=(\d{3,4})\b",            # ?width=862
+    r"/(\d{3,4})x\d{0,4}/",              # /800x0/, /414x217/
+    r"/standard/(\d{3,4})/",              # BBC /standard/240/
+    r"[-_](\d{3,4})x\d{3,4}\.",          # name-1200x800.jpg
+)]
+
+
+def url_width(url: str) -> int:
+    """Width hinted in the image URL by common news CDNs, 0 if unknown."""
+    for p in _WIDTH_HINTS:
+        m = p.search(url)
+        if m:
+            return int(m.group(1))
+    return 0
+
+
+def sharpen(url: str) -> str:
+    """Ask CDNs that size images by URL for a larger rendition."""
+    url = re.sub(r"(ichef\.bbci\.co\.uk/(?:ace|news)/standard/)\d{2,4}/", r"\g<1>976/", url)
+    url = re.sub(r"(i\.guim\.co\.uk/.*?[?&]width=)\d+", r"\g<1>1200", url) if "s=" not in url else url
+    url = re.sub(r"(wp-content/uploads/.+?)-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))", r"\1\2", url)
+    return url
 
 
 def parse_feed(raw: bytes, source: Source, now: datetime) -> list[Item]:

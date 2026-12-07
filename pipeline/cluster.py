@@ -120,10 +120,12 @@ class Cluster:
     @property
     def image_item(self) -> Item | None:
         """The lead if it has a photo, else the newest item from any outlet that attached one."""
-        if self.lead.image:
-            return self.lead
-        imgs = sorted((i for i in self.items if i.image), key=lambda i: i.published, reverse=True)
-        return imgs[0] if imgs else None
+        from .fetch import url_width
+        imgs = [i for i in self.items if i.image]
+        if not imgs:
+            return None
+        # Sharpest known photo wins; the lead's own photo breaks ties, then the newest.
+        return max(imgs, key=lambda i: (url_width(i.image), i is self.lead, i.published))
 
     @property
     def image(self) -> str | None:

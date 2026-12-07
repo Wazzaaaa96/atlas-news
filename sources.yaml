@@ -122,9 +122,10 @@ germany_deadlines:
 markets:
   - {symbol: "^GSPC", label: "S&P 500"}
   - {symbol: "^IXIC", label: "Nasdaq"}
-  - {symbol: "^GDAXI", label: "DAX"}
-  - {symbol: "^N225", label: "Nikkei"}
-  - {symbol: "^KLSE", label: "KLCI"}
+  - {symbol: "GC=F", label: "Gold (oz)"}
+  - {symbol: "SI=F", label: "Silver (oz)"}
   - {symbol: "BZ=F", label: "Brent oil"}
   - {symbol: "EURUSD=X", label: "EUR/USD"}
+  - {symbol: "EURCHF=X", label: "EUR/CHF"}
+  - {symbol: "CHF=X", label: "USD/CHF"}
   - {symbol: "BTC-USD", label: "Bitcoin"}
