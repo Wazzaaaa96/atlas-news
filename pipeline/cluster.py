@@ -115,7 +115,11 @@ class Cluster:
     def framings(self) -> list[Item]:
         """One item per region, newest first — 'how the world frames it'."""
         seen, out = set(), []
-        for i in sorted(self.items, key=lambda x: x.published, reverse=True):
+        lead = self.lead_tokens
+        for k, i in sorted(enumerate(self.items), key=lambda x: x[1].published, reverse=True):
+            i = self.items[k]
+            if not (self.toks[k] & lead):
+                continue  # safety net: never show a headline that shares nothing with the story
             if i.region and i.region not in seen:
                 seen.add(i.region); out.append(i)
         return out
@@ -173,9 +177,12 @@ def merge_by_rare_names(clusters: list[Cluster], min_mentions: int = 3, max_clus
     but in no more than max_clusters clusters, so busy names like Trump or Gaza never merge stories."""
     where: dict[str, list[int]] = {}
     for cid, c in enumerate(clusters):
-        for i in c.items:
-            for w in proper_nouns(i.title):
-                where.setdefault(w, []).append(cid)
+        if len(c.items) < 2:
+            continue  # a single headline is too weak a signal to pull into another story
+        counts = Counter(w for i in c.items for w in proper_nouns(i.title))
+        for w, n in counts.items():
+            if n >= 2 and n * 2 >= len(c.items):  # the name is central to this cluster
+                where.setdefault(w, []).extend([cid] * n)
     parent = list(range(len(clusters)))
 
     def find(x):

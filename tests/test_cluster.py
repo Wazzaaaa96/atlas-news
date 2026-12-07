@@ -95,3 +95,12 @@ def test_busy_names_do_not_merge():
               "Trump rally in Ohio", "Trump comments on Fed chair"]
     items = [it(t, f"S{k}", "north-america", k) for k, t in enumerate(titles)]
     assert len(cluster(items)) == 5
+
+
+def test_name_merge_does_not_chain_unrelated_stories():
+    eastern_cape = [it("Children's rights on hold as Eastern Cape schools close", s, "sub-saharan-africa", k) for k, s in enumerate(["GU", "M&G"])]
+    eastern_leb = [it("Protesters block roads in Eastern Lebanon", "AJ", "mena")]
+    gambia = [it("Polls close in Gambia where voters use marbles", s, r) for s, r in [("NYT", "north-america"), ("BBC", "europe"), ("AJ", "mena")]]
+    cs = cluster(eastern_cape + eastern_leb + gambia)
+    big = max(cs, key=lambda c: len(c.items))
+    assert all("marbles" in i.title for i in big.items)
