@@ -5,17 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Atlas · World news by continent</title>
   <meta name="description" content="An hourly world briefing, ranked by how many continents report each story">
-  <meta name="theme-color" content="#e3e9e6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e3e9e6">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg?v=5" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=5">
+  <link rel="icon" href="icons/icon.svg?v=7" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/im-fell-english-sc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="sheet"><div class="frame"><div class="inner">
@@ -41,7 +40,7 @@
       <section class="section" aria-labelledby="h-head">
         <header class="plate-title">
           <h2 id="h-head">The World</h2>
-          <p class="no">Reported on three or more continents</p>
+          <p class="no">Reported on three or more continents &middot; lettered continents show where</p>
         </header>
         <div id="headlines" class="top"></div>
       </section>
@@ -49,10 +48,10 @@
       <section class="section" aria-labelledby="h-map">
         <header class="plate-title">
           <h2 id="h-map">The World by Region</h2>
-          <p class="no">Scale of coverage</p>
+          <p class="no">Tap a region or plate to open it</p>
         </header>
         <div class="mapwrap"><svg id="map" class="map" role="group" aria-label="World regions"></svg></div>
-        <p class="legend"><span>Engraved dots mark each region; the darker the dot, the more reports filed today.</span><span id="map-total"></span></p>
+        <p class="legend"><span>The darker the dots, the more stories from that region today.</span><span id="map-total"></span></p>
         <div id="region-tabs" class="plates" role="tablist" aria-label="Regions"></div>
         <div id="region-panel" class="region-panel"></div>
       </section>
@@ -85,6 +84,6 @@
     <p>Compiled hourly from published reports. Every headline links to the original outlet.</p>
   </footer>
 </div></div></div>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=7"></script>
 </body>
 </html>

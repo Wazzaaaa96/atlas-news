@@ -42,7 +42,7 @@ export function buildMap(svg, counts, onPick) {
     g.setAttribute("tabindex", "0");
     g.setAttribute("role", "button");
     g.setAttribute("aria-label", `${REGION_NAME[region]}: ${counts[region] || 0} stories`);
-    g.style.setProperty("--heat", (0.25 + 0.6 * rank[region] / (MAP_REGIONS.length - 1)).toFixed(2)); // busiest region most opaque, evenly stepped 0.25..0.85
+    g.style.setProperty("--heat", (0.3 + 0.7 * rank[region] / (MAP_REGIONS.length - 1)).toFixed(2)); // busiest region most opaque, stepped 0.3..1.0
     g.addEventListener("click", () => onPick(region));
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(region); } });
     groups[region] = g;
@@ -81,4 +81,10 @@ export function buildMap(svg, counts, onPick) {
     label.addEventListener("click", () => onPick(region));
     svg.appendChild(label);
   }
+}
+
+// Selected label goes last in SVG order so no other label rect covers it.
+export function raiseLabel(svg, region) {
+  const l = svg.querySelector(`.label[data-region="${region}"]`);
+  if (l) svg.appendChild(l);
 }
