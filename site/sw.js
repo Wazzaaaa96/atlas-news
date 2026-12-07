@@ -1,6 +1,6 @@
 // Shell: cache-first. News data: network-first, falling back to the last copy when offline.
-const CACHE = "atlas-v4";
-const SHELL = ["./", "index.html", "style.css", "app.js", "map.js", "map-data.js", "manifest.webmanifest", "icons/icon-192.png"];
+const CACHE = "atlas-v5";
+const SHELL = ["./", "index.html", "style.css", "app.js", "map.js", "map-data.js", "manifest.webmanifest", "icons/icon-192.png", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-500-normal.woff2", "fonts/newsreader-latin-400-normal.woff2", "fonts/newsreader-latin-500-normal.woff2", "fonts/jetbrains-mono-latin-400-normal.woff2"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

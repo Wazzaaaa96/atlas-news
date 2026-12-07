@@ -54,7 +54,10 @@ def parse_feed(raw: bytes, source: Source, now: datetime) -> list[Item]:
         url = e.get("link", "")
         if not title or not url.startswith(("http://", "https://")):
             continue
-        summary = first_sentences(strip_html(e.get("summary", "") or e.get("description", "")))
+        raw_summary = strip_html(e.get("summary", "") or e.get("description", ""))
+        if raw_summary.lower().startswith(title.lower()):  # some feeds repeat the headline first
+            raw_summary = raw_summary[len(title):].lstrip(" -–—:.|")
+        summary = first_sentences(raw_summary)
         items.append(Item(title=title, url=url, summary=summary, source=source.name,
                           published=_date(e, now), region=source.region, continent=source.continent,
                           sector=source.sector, filter=source.filter,

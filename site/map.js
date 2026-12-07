@@ -49,22 +49,26 @@ export function buildMap(svg, counts, onPick) {
     p.setAttribute("d", d[region].join(""));
     groups[region].appendChild(p);
   }
-  // Labels on top of all dots.
+  // Labels on top of all dots: short name and count, set in mono like a dateline.
+  const SHORT = { "north-america": "N. America", "latin-america": "Latin America", "europe": "Europe",
+    "mena": "Middle East", "sub-saharan-africa": "Africa", "south-asia": "South Asia",
+    "east-asia": "East Asia", "sea-oceania": "SE Asia" };
   for (const region of MAP_REGIONS) {
     const [lo, la] = REGION_LABEL[region];
-    const n = String(counts[region] || 0);
-    const badge = document.createElementNS(NS, "g");
-    badge.classList.add("badge");
-    badge.dataset.region = region;
-    const w = 7 + n.length * 4;
+    const txt = `${SHORT[region]}  ${counts[region] || 0}`;
+    const label = document.createElementNS(NS, "g");
+    label.classList.add("label");
+    label.dataset.region = region;
+    const w = 6 + txt.length * 2.78;
     const rect = document.createElementNS(NS, "rect");
-    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 5);
-    rect.setAttribute("width", w); rect.setAttribute("height", 10); rect.setAttribute("rx", 5);
+    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 4.5);
+    rect.setAttribute("width", w); rect.setAttribute("height", 9); rect.setAttribute("rx", 2);
     const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 2.3);
-    t.textContent = n;
-    badge.append(rect, t);
-    badge.addEventListener("click", () => onPick(region));
-    svg.appendChild(badge);
+    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.6);
+    t.setAttribute("xml:space", "preserve");
+    t.textContent = txt;
+    label.append(rect, t);
+    label.addEventListener("click", () => onPick(region));
+    svg.appendChild(label);
   }
 }

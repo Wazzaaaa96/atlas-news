@@ -42,3 +42,9 @@ def test_summary_limited_to_three_sentences():
 def test_double_escaped_quotes_cleaned():
     from pipeline.fetch import strip_html
     assert strip_html('said \\"incorrect targeting\\" by') == 'said "incorrect targeting" by'
+
+
+def test_summary_that_repeats_title_is_trimmed():
+    raw = b"""<rss><channel><item><title>Gaza storms damage tents</title><link>https://x/1</link>
+    <description>Gaza storms damage tents Storms have flooded camps. Aid is short.</description></item></channel></rss>"""
+    assert parse_feed(raw, SRC, NOW)[0].summary == "Storms have flooded camps. Aid is short."

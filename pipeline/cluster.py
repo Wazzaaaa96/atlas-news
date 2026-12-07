@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from collections import Counter
 
-from .geo import place_of
+from .geo import PLACES, place_of
 from .models import Item, REGIONS
 
 HEADLINE_MIN_CONTINENTS = 3
@@ -129,7 +129,10 @@ def cluster(items: list[Item]) -> list[Cluster]:
         cands = {cid for w in t for cid in index.get(w, ())}
         target = None
         for cid in sorted(cands):
-            if any(similar(t, other) for other in clusters[cid].toks):
+            # Join when the headline matches the story's first headline, or two of its headlines.
+            # Matching just one member lets unrelated stories chain together.
+            toks = clusters[cid].toks
+            if similar(t, toks[0]) or sum(1 for o in toks if similar(t, o)) >= 2:
                 target = cid
                 break
         if target is None:
@@ -144,16 +147,35 @@ def cluster(items: list[Item]) -> list[Cluster]:
     return merge_by_rare_names(clusters)
 
 
-def merge_by_rare_names(clusters: list[Cluster], min_mentions: int = 4, purity: float = 0.9) -> list[Cluster]:
-    """Second pass: join clusters that share a story-specific word (e.g. a person's name such as
-    'Eisenkot') even when the rest of the headline is worded differently. A word is story-specific
-    when it appears in >= min_mentions titles and >= 90% of them sit in the two clusters being joined."""
+_PROPER = re.compile(r"(?<![\w'’])([A-Z][a-z]{3,}(?:[A-Z][a-z]+)?)(?:['’]s)?(?![\w])")
+COMMON_CAPS = set("""President Minister Prime Government Court Police Army Military Party Council Senate Congress
+Parliament Ministry Supreme Federal National International United State States World Global Report Reports
+Update Live Watch Video Photos Breaking Analysis Opinion Editorial January February March April June July
+August September October November December Monday Tuesday Wednesday Thursday Friday Saturday Sunday
+Chief Leader Former New First Last After Before Over Under With From Into About Says Said Year Week Today
+The This That These Those What When Where Which While Why How Here There More Most Some Many Three Four Five
+Seven Eight Nine Tens Dozens Hundreds Thousands Experts Officials People Women Children Families Pilot""".split())
+
+
+# Place names are shared by many different stories (Gaza, Paris), so they never merge clusters on their own.
+PLACE_WORDS = {w.strip().lower() for v in PLACES.values() for w in v.split("|") if w.strip()}
+
+
+def proper_nouns(title: str) -> set[str]:
+    """Capitalised names in a headline, e.g. Eisenkot, Hormuz."""
+    return {_stem(m.lower()) for m in _PROPER.findall(title)
+            if m not in COMMON_CAPS and m.lower() not in PLACE_WORDS}
+
+
+def merge_by_rare_names(clusters: list[Cluster], min_mentions: int = 3, max_clusters: int = 3) -> list[Cluster]:
+    """Second pass: join clusters that share a distinctive name (e.g. 'Eisenkot') even when the rest of
+    the headline is worded differently. A name is distinctive when it appears in >= min_mentions headlines
+    but in no more than max_clusters clusters, so busy names like Trump or Gaza never merge stories."""
     where: dict[str, list[int]] = {}
     for cid, c in enumerate(clusters):
-        for t in c.toks:
-            for w in t:
-                if len(w) >= 5 and not w.isdigit():
-                    where.setdefault(w, []).append(cid)
+        for i in c.items:
+            for w in proper_nouns(i.title):
+                where.setdefault(w, []).append(cid)
     parent = list(range(len(clusters)))
 
     def find(x):
@@ -163,13 +185,13 @@ def merge_by_rare_names(clusters: list[Cluster], min_mentions: int = 4, purity: 
         return x
 
     for w, cids in where.items():
-        if len(cids) < min_mentions:
-            continue
-        counts = Counter(cids).most_common(2)
-        if len(counts) == 2 and (counts[0][1] + counts[1][1]) / len(cids) >= purity and counts[1][1] >= 2:
-            a, b = find(counts[0][0]), find(counts[1][0])
-            if a != b:
-                parent[b] = a
+        distinct = sorted(set(cids))
+        if len(cids) >= min_mentions and 2 <= len(distinct) <= max_clusters:
+            root = find(distinct[0])
+            for other in distinct[1:]:
+                r = find(other)
+                if r != root:
+                    parent[r] = root
     merged: dict[int, Cluster] = {}
     for cid, c in enumerate(clusters):
         root = merged.setdefault(find(cid), Cluster())

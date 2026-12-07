@@ -77,7 +77,6 @@ sectors:
     - {name: DW Germany, url: "https://rss.dw.com/rdf/rss-en-ger", filter: germany, keywords_required: true}
     - {name: The PIE News, url: "https://thepienews.com/feed/", filter: global}
     - {name: ICEF Monitor, url: "https://monitor.icef.com/feed/", filter: global}
-    - {name: Inside Higher Ed, url: "https://www.insidehighered.com/rss.xml", filter: global, keywords_required: true}
     - {name: CIC News, url: "https://www.cicnews.com/feed", filter: pathways}
     - {name: VisaGuide News, url: "https://visaguide.world/news/feed/", filter: pathways}
     - {name: UK Visas and Immigration, url: "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=uk-visas-and-immigration", filter: pathways}

@@ -82,3 +82,16 @@ def test_story_shown_once_across_headlines_and_regions():
     titles = [c.title for c in reg["europe"]]
     assert not any("climate" in t.lower() for t in titles)
     assert sum("Valencia" in t for t in titles) == 1
+
+
+def test_shared_common_word_does_not_merge_unrelated_stories():
+    a = [it("Premier League says Manchester City misled inquiry", s, "europe", k) for k, s in enumerate(["BBC", "Sky", "DM"])]
+    b = [it("Indian cricket league final postponed by rain", s, "south-asia", k) for k, s in enumerate(["Hindu", "Dawn"])]
+    assert len(cluster(a + b)) == 2
+
+
+def test_busy_names_do_not_merge():
+    titles = ["Trump signs order on tariffs", "Trump meets Pope in Rome", "Trump golf trip draws protest",
+              "Trump rally in Ohio", "Trump comments on Fed chair"]
+    items = [it(t, f"S{k}", "north-america", k) for k, t in enumerate(titles)]
+    assert len(cluster(items)) == 5
