@@ -1,4 +1,5 @@
 import { buildMap, REGION_NAME } from "./map.js";
+import { MAP_REGIONS } from "./map-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const el = (tag, cls, text) => {
@@ -24,13 +25,16 @@ const SHORT_REGION = {
   "north-america": "N. America", "latin-america": "Latin America", europe: "Europe", mena: "Middle East",
   "sub-saharan-africa": "Africa", "south-asia": "South Asia", "east-asia": "East Asia", "sea-oceania": "SE Asia",
 };
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
+const plateNo = (r) => MAP_REGIONS.indexOf(r) + 1;
+const reports = (n) => `${n} ${n === 1 ? "report" : "reports"}`;
 const SECTORS = [
-  ["students", "Students and immigration", ["germany", "global", "pathways"]],
-  ["ai", "AI", null],
+  ["students", "Students & immigration", ["germany", "global", "pathways"]],
+  ["ai", "Artificial Intelligence", null],
   ["markets", "Markets", null],
   ["science", "Science", ["space", "physics", "maths", "other"]],
   ["health", "Health", null],
-  ["renewables", "Renewable energy", null],
+  ["renewables", "Renewables", null],
 ];
 const FILTER_LABEL = { all: "All", germany: "Germany", global: "Global", pathways: "Pathways",
   space: "Space", physics: "Physics", maths: "Maths", other: "Other" };
@@ -57,15 +61,13 @@ function squares(continents) {
   dots.title = `Reported in ${continents.map((c) => CONTINENT_LABEL[c] || c).join(", ")}`;
   return dots;
 }
-const outlets = (s) => `${s.sources_count || 1} ${s.sources_count === 1 ? "outlet" : "outlets"}`;
 
-function reachCol(s, extra) {
+function reachCol(s) {
   const col = el("div", "c-reach");
-  col.append(el("div", "outlets", outlets(s)));
   if (s.continents?.length) {
     col.append(squares(s.continents), el("div", "continents", `${s.continents.length} of 7 continents`));
   }
-  if (extra) col.append(el("div", "continents", extra));
+  if (s.published) col.append(el("div", "t-local", clock(s.published)), el("div", "t-utc", `UTC ${clockUTC(s.published)}`));
   return col;
 }
 
@@ -73,62 +75,72 @@ function framingsList(items) {
   const ul = el("ul", "framings");
   for (const f of items) {
     const li = el("li");
-    li.append(el("span", "where", SHORT_REGION[f.region] || f.region));
-    li.append(link(f.title, f.url, "f-title"), el("span", "by", f.source));
+    const where = el("span", "where", SHORT_REGION[f.region] || f.region);
+    where.append(el("i", null, f.source));
+    li.append(where, link(f.title, f.url, "f-title"));
     ul.append(li);
   }
   return ul;
 }
 
-// One timetable row: [time or rank | listing | reach].
-function timetableRow(s, { lead = false, rank = null } = {}) {
-  const row = el(rank != null ? "li" : "article", `row${lead ? " lead" : ""}${rank != null ? " ranked" : ""}`);
-  const first = el("div", rank != null ? "c-rank" : "c-time");
-  if (rank != null) first.textContent = String(rank);
-  else if (s.published) first.append(el("div", "t-local", clock(s.published)), el("div", "t-utc", `UTC ${clockUTC(s.published)}`));
-  const list = el("div", "c-list");
-  const meta = el("div", "meta-line");
-  const bits = [];
-  if (rank == null && s.published) bits.push(clock(s.published));
-  bits.push(outlets(s));
-  meta.append(el("span", null, bits.join(" · ")));
+// Gazetteer row: headline, then source, reports, time and reach.
+function gazRow(s, { rank = null } = {}) {
+  const row = el(rank != null ? "li" : "article", `grow${rank != null ? " ranked" : ""}`);
+  const body = el("div", "g-body");
+  body.append(link(s.title, s.url, "title"));
+  if (rank != null && s.summary) body.append(el("p", "summary", s.summary));
+  const meta = el("div", "m");
+  meta.append(el("b", null, s.source), document.createTextNode(` · ${reports(s.sources_count || 1)}`));
+  if (s.published) meta.append(document.createTextNode(` · ${clock(s.published)}`));
+  if (rank != null && s.headline_hours) meta.append(document.createTextNode(` · ${s.headline_hours} h in top stories`));
   if (s.continents?.length) meta.append(squares(s.continents));
-  if (rank != null && s.headline_hours) meta.append(el("span", null, `${s.headline_hours} h in top stories`));
-  list.append(meta, link(s.title, s.url, "title"));
-  if (s.summary) list.append(el("p", "summary", s.summary));
-  list.append(el("div", "src", s.source));
+  body.append(meta);
   if (s.framings?.length > 1) {
-    if (lead) {
-      const box = el("div", "lead-framings");
-      box.append(el("h3", null, "How regions framed it"), framingsList(s.framings.slice(0, 3)));
-      list.append(box);
-    } else {
-      const d = el("details", "compare");
-      d.append(el("summary", null, `Compare ${s.framings.length} headlines`), framingsList(s.framings));
-      list.append(d);
-    }
+    const d = el("details", "compare");
+    d.append(el("summary", null, `Compare ${s.framings.length} headlines`), framingsList(s.framings));
+    body.append(d);
   }
-  row.append(first, list, reachCol(s, rank != null && s.headline_hours ? `${s.headline_hours} h in top stories` : null));
+  if (rank != null) row.append(el("div", "c-rank", String(rank)));
+  row.append(body);
   return row;
 }
 
-// Compact listing row: [time | headline + summary | source].
+function leadStory(s) {
+  const box = el("article", "lead");
+  const text = el("div", "lead-text");
+  text.append(link(s.title, s.url, "title"));
+  if (s.summary) text.append(el("p", "summary", s.summary));
+  const m = el("div", "m");
+  m.append(el("b", null, s.source), document.createTextNode(` · ${reports(s.sources_count || 1)}${s.continents?.length ? ` across ${s.continents.length} continents` : ""}`));
+  text.append(m);
+  if (s.framings?.length > 1) text.append(framingsList(s.framings.slice(0, 3)));
+  box.append(text, reachCol(s));
+  return box;
+}
+
+// Region row: headline, then source, time and reports.
 function regionRow(s) {
-  const row = el("article", "rrow");
-  row.append(el("div", "r-time", s.published ? clock(s.published) : ""));
-  const body = el("div", "r-body");
+  const row = el("article", "grow");
+  const body = el("div", "g-body");
   body.append(link(s.title, s.url, "title"));
   if (s.summary) body.append(el("p", "summary", s.summary));
-  row.append(body, el("div", "r-src", s.source));
+  const m = el("div", "m");
+  m.append(el("b", null, s.source), document.createTextNode(` · ${reports(s.sources_count || 1)}${s.published ? ` · ${clock(s.published)}` : ""}`));
+  body.append(m);
+  row.append(body);
   return row;
 }
 
-// Sector row: headline link and a muted source line.
+// Sector row: headline link and a source line.
 function sectorRow(s) {
-  const row = el("article", "srow");
-  row.append(link(s.title, s.url, "title"));
-  const bits = [s.source, s.published ? ago(s.published) : null].filter(Boolean).join(" · ");
-  row.append(el("div", "src", bits));
+  const row = el("article", "grow");
+  const body = el("div", "g-body");
+  body.append(link(s.title, s.url, "title"));
+  const m = el("div", "m");
+  m.append(el("b", null, s.source));
+  if (s.published) m.append(document.createTextNode(` · ${ago(s.published)}`));
+  body.append(m);
+  row.append(body);
   return row;
 }
 
@@ -137,23 +149,23 @@ function renderAlerts(alerts) {
   box.textContent = "";
   if (!alerts?.length) { box.hidden = true; return; }
   box.hidden = false;
-  const inner = el("div", "alerts-inner");
-  inner.append(el("span", "alert-label", "Alert"));
-  const list = el("div", "alert-list");
   for (const a of alerts.slice(0, 4)) {
-    const item = el("span", "alert-item");
-    item.append(link(a.title, a.url, "alert"), el("span", "src", `${a.source} · ${ago(a.time)}`));
-    list.append(item);
+    const item = el("div", "alert");
+    item.append(el("b", null, "Notice"), link(a.title, a.url, "alert-link"), el("span", "src", `${a.source} · ${ago(a.time)}`));
+    box.append(item);
   }
-  inner.append(list);
-  box.append(inner);
 }
 
 function renderHeadlines(hs) {
   const box = $("#headlines");
   box.textContent = "";
   if (!hs.length) { box.append(el("p", "empty", "No story has reached three continents yet. The next update is within the hour.")); return; }
-  hs.forEach((h, i) => box.append(timetableRow(h, { lead: i === 0 })));
+  box.append(leadStory(hs[0]));
+  if (hs.length > 1) {
+    const rest = el("div", "gaz");
+    hs.slice(1).forEach((h) => rest.append(gazRow(h)));
+    box.append(rest);
+  }
 }
 
 let currentRegion = null;
@@ -165,25 +177,28 @@ function renderRegions(data) {
   buildMap($("#map"), counts, pick);
   const tabs = $("#region-tabs");
   tabs.textContent = "";
-  for (const r of order) {
-    const b = el("button", "freq-btn");
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  $("#map-total").textContent = `${total} stories on ${MAP_REGIONS.length} plates`;
+  for (const r of MAP_REGIONS) {
+    const n = counts[r] || 0;
+    const b = el("button", "plate-btn");
     b.setAttribute("role", "tab");
     b.dataset.region = r;
-    b.append(el("span", "fname", REGION_NAME[r]), el("span", "fcount", String(counts[r] || 0)));
+    b.append(el("span", "pn", `Plate ${plateNo(r)}`), el("span", "nm", SHORT_REGION[r]), el("span", "ct", `${n} ${n === 1 ? "story" : "stories"}`));
     b.addEventListener("click", () => pick(r));
     tabs.append(b);
   }
   function paint(animate) {
     document.querySelectorAll("#map .region, #map .label").forEach((g) => g.classList.toggle("on", g.dataset.region === currentRegion));
-    tabs.querySelectorAll(".freq-btn").forEach((t) => t.setAttribute("aria-selected", t.dataset.region === currentRegion));
+    tabs.querySelectorAll(".plate-btn").forEach((t) => t.setAttribute("aria-selected", t.dataset.region === currentRegion));
     const panel = $("#region-panel");
     panel.textContent = "";
     const items = data.regions?.[currentRegion] || [];
-    const head = el("div", "panel-head");
-    head.append(el("h3", null, REGION_NAME[currentRegion]), el("span", "count", `${items.length} ${items.length === 1 ? "story" : "stories"}`));
+    const head = el("div", "plate-title panel-head");
+    head.append(el("h3", null, REGION_NAME[currentRegion]), el("span", "no", `Plate ${plateNo(currentRegion)} · ${items.length} ${items.length === 1 ? "entry" : "entries"}`));
     panel.append(head);
     if (!items.length) { panel.append(el("p", "empty", "Nothing new from here in the last 48 hours.")); return; }
-    const list = el("div", "region-list");
+    const list = el("div", "gaz region-list");
     const PAGE = 12;
     let shown = 0;
     const more = el("button", "more");
@@ -203,32 +218,30 @@ function renderRegions(data) {
 
 const fmtPrice = (p) => (p >= 1000 ? Math.round(p).toLocaleString("en-US") : p.toFixed(p < 10 ? 4 : 2));
 
+// Dotted-leader line: label ... value.
+function leader(label, value, change, cls) {
+  const row = el("div", `q${cls ? " " + cls : ""}`);
+  row.append(el("span", "lbl", label), el("span", "dl"), el("span", "v", value));
+  if (change !== undefined) row.append(el("span", "c", change));
+  return row;
+}
+
 function quotes(m) {
   if (!m?.length) return null;
-  const t = el("table", "quotes");
-  t.title = "Change vs previous close";
-  const body = el("tbody");
+  const box = el("div", "extra-box quotes");
+  box.title = "Change vs previous close";
   for (const q of m) {
     const c = q.change;
-    const tr = el("tr");
-    tr.append(el("td", "lbl", q.label), el("td", "px", fmtPrice(q.price)),
-      el("td", `chg ${c == null ? "" : c >= 0 ? "up" : "down"}`, c == null ? "" : `${c >= 0 ? "+" : "−"}${Math.abs(c).toFixed(2)}%`));
-    body.append(tr);
+    box.append(leader(q.label, fmtPrice(q.price), c == null ? "" : `${c >= 0 ? "+" : "−"}${Math.abs(c).toFixed(2)}%`));
   }
-  t.append(body);
-  return t;
+  return box;
 }
 
 function launch(l) {
   if (!l) return null;
   const box = el("div", "extra-box");
   box.append(el("div", "extra-title", "Next launch"));
-  const row = el("div", "launch");
-  const left = el("div");
-  left.append(el("div", "name", l.name));
-  const sub = [l.provider, l.status, l.location].filter(Boolean).join(" · ");
-  if (sub) left.append(el("div", "src", sub));
-  const cd = el("div", "countdown");
+  const cd = el("span", "countdown");
   const tick = () => {
     const ms = new Date(l.time) - Date.now();
     if (ms <= 0) { cd.textContent = "Launch window open"; return; }
@@ -236,8 +249,13 @@ function launch(l) {
     cd.textContent = `T−${d ? `${d}d ` : ""}${h}h ${two(m)}m`;
   };
   tick(); setInterval(tick, 30000);
-  row.append(left, cd);
+  const row = el("div", "q");
+  row.append(el("span", "lbl", l.name), el("span", "dl"));
+  const v = el("span", "v"); v.append(cd);
+  row.append(v);
   box.append(row);
+  const sub = [l.provider, l.status, l.location].filter(Boolean).join(" · ");
+  if (sub) box.append(el("div", "note", sub));
   return box;
 }
 
@@ -245,22 +263,18 @@ function deadlines(ds) {
   if (!ds?.length) return null;
   const box = el("div", "extra-box");
   box.append(el("div", "extra-title", "Germany deadlines"));
-  for (const d of ds) {
-    const row = el("div", "deadline");
-    row.append(el("span", "days", `${d.days} days`), el("span", null, d.label));
-    box.append(row);
-  }
-  box.append(el("div", "src note", "Typical dates, check your university"));
+  for (const d of ds) box.append(leader(d.label, `${d.days} days`));
+  box.append(el("div", "note", "Typical dates, check your university"));
   return box;
 }
 
 function renderSectors(data) {
   const grid = $("#sectors");
   grid.textContent = "";
-  for (const [key, label, filters] of SECTORS) {
+  for (const [idx, [key, label, filters]] of SECTORS.entries()) {
     const sec = data.sectors?.[key] || {};
     const block = el("section", "sector");
-    block.append(el("h3", null, label));
+    block.append(el("h3", null, `Plate ${ROMAN[MAP_REGIONS.length + idx]}: ${label}`));
     const tabs = filters ? el("div", "ftabs", null) : null;
     if (tabs) { tabs.setAttribute("role", "tablist"); block.append(tabs); }
     const extra = el("div", "extra");
@@ -296,7 +310,7 @@ function renderWeek(week) {
   const box = $("#week");
   box.textContent = "";
   if (!week?.stories?.length) { box.append(el("p", "empty", "The weekly view fills in as the hourly updates run.")); return; }
-  week.stories.forEach((s, i) => box.append(timetableRow(s, { rank: i + 1 })));
+  week.stories.forEach((s, i) => box.append(gazRow(s, { rank: i + 1 })));
 }
 
 function renderHealth(h) {
@@ -344,9 +358,8 @@ async function main() {
       getJSON("data/today.json"), getJSON("data/week.json").catch(() => null), getJSON("data/health.json").catch(() => null),
     ]);
     const stamp = `Updated ${ago(today.generated)}`;
-    for (const id of ["#status", "#status-phone"]) { $(id).textContent = stamp; $(id).title = new Date(today.generated).toLocaleString(); }
+    $("#status").textContent = stamp; $("#status").title = new Date(today.generated).toLocaleString();
     $("#datestamp").textContent = longDate(today.generated);
-    $("#edition").textContent = `Edition ${clock(today.generated)} local · ${clockUTC(today.generated)} UTC`;
     renderAlerts(today.alerts);
     renderHeadlines(today.headlines || []);
     renderRegions(today);
@@ -354,7 +367,7 @@ async function main() {
     renderWeek(week);
     renderHealth(health);
   } catch (e) {
-    $("#status").textContent = $("#status-phone").textContent = "Could not load the latest update";
+    $("#status").textContent = "Could not load the latest update";
     console.error(e);
   }
 }

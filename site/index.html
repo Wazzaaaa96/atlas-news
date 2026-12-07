@@ -5,71 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Atlas · World news by continent</title>
   <meta name="description" content="An hourly world briefing, ranked by how many continents report each story">
-  <meta name="theme-color" content="#1238a8">
+  <meta name="theme-color" content="#e3e9e6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg?v=4" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=4">
+  <link rel="icon" href="icons/icon.svg?v=5" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="preload" href="fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/im-fell-english-sc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
+<div class="sheet"><div class="frame"><div class="inner">
   <header class="masthead">
-    <div class="mast-inner">
-      <a class="brand" href="./" aria-label="Atlas, home">
-        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
-        <span>Atlas</span>
-      </a>
-      <nav class="views" role="tablist" aria-label="View">
-        <button role="tab" data-view="today" aria-selected="true">Today</button>
-        <button role="tab" data-view="week" aria-selected="false">This week</button>
-      </nav>
-      <div class="status" id="status">Loading</div>
+    <div class="mast">
+      <div class="sub">Reference sheets of the day&rsquo;s news<br><span id="datestamp"></span></div>
+      <a class="brand" href="./" aria-label="Atlas, home"><h1>Atlas</h1></a>
+      <div class="mast-right">
+        <nav class="views" role="tablist" aria-label="View">
+          <button role="tab" data-view="today" aria-selected="true">Today</button>
+          <button role="tab" data-view="week" aria-selected="false">This week</button>
+        </nav>
+        <div class="status" id="status">Loading</div>
+      </div>
     </div>
+    <div class="mast-rule"></div>
   </header>
-  <div class="bandrow">
-    <div class="bandrow-inner">
-      <span id="datestamp"></span>
-      <span id="edition"></span>
-      <span class="status-phone" id="status-phone"></span>
-    </div>
-  </div>
 
   <div id="alerts" class="alerts" hidden></div>
 
   <main>
     <div id="view-today">
       <section class="section" aria-labelledby="h-head">
-        <header class="section-head">
-          <h2 id="h-head">Top stories</h2>
-          <p>Reported on three or more continents</p>
+        <header class="plate-title">
+          <h2 id="h-head">The World</h2>
+          <p class="no">Reported on three or more continents</p>
         </header>
-        <div id="headlines" class="timetable"></div>
+        <div id="headlines" class="top"></div>
       </section>
 
       <section class="section" aria-labelledby="h-map">
-        <header class="section-head">
-          <h2 id="h-map">Around the world</h2>
-          <p>News from each region, without the top stories above</p>
+        <header class="plate-title">
+          <h2 id="h-map">The World by Region</h2>
+          <p class="no">Scale of coverage</p>
         </header>
-      </section>
-      <div class="band-full">
-        <div class="band-inner">
-          <svg id="map" class="map" role="group" aria-label="World regions"></svg>
-          <div id="region-tabs" class="freq" role="tablist" aria-label="Regions"></div>
-        </div>
-      </div>
-      <div class="section section-plain">
+        <div class="mapwrap"><svg id="map" class="map" role="group" aria-label="World regions"></svg></div>
+        <p class="legend"><span>Engraved dots mark each region; the darker the dot, the more reports filed today.</span><span id="map-total"></span></p>
+        <div id="region-tabs" class="plates" role="tablist" aria-label="Regions"></div>
         <div id="region-panel" class="region-panel"></div>
-      </div>
+      </section>
 
       <section class="section" aria-labelledby="h-sec">
-        <header class="section-head">
-          <h2 id="h-sec">Your topics</h2>
-          <p>Your programmes, the last two weeks</p>
+        <header class="plate-title">
+          <h2 id="h-sec">Your Plates</h2>
+          <p class="no">Your programmes, the last two weeks</p>
         </header>
         <div id="sectors" class="sectors"></div>
       </section>
@@ -77,25 +68,23 @@
 
     <div id="view-week" hidden>
       <section class="section" aria-labelledby="h-week">
-        <header class="section-head">
-          <h2 id="h-week">This week</h2>
-          <p>The last 7 days, most widely reported first</p>
+        <header class="plate-title">
+          <h2 id="h-week">The Week</h2>
+          <p class="no">The last 7 days, most widely reported first</p>
         </header>
-        <ol id="week" class="timetable week"></ol>
+        <ol id="week" class="week"></ol>
       </section>
     </div>
   </main>
 
   <footer class="foot">
-    <div class="foot-inner">
-      <details>
-        <summary id="health-summary">Source status</summary>
-        <ul id="health" class="health"></ul>
-      </details>
-      <p>Updated every hour from public news feeds. Every headline links to the original outlet.</p>
-    </div>
+    <details>
+      <summary id="health-summary">Source status</summary>
+      <ul id="health" class="health"></ul>
+    </details>
+    <p>Compiled hourly from published reports. Every headline links to the original outlet.</p>
   </footer>
-
-  <script type="module" src="app.js?v=4"></script>
+</div></div></div>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>

@@ -1,10 +1,9 @@
 Fonts bundled with Atlas, all licensed under the SIL Open Font License, Version 1.1.
 
-Archivo (archivo-latin-*.woff2)
-  Copyright 2019 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
-Archivo Narrow (archivo-narrow-latin-*.woff2)
-  Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow)
-  Both designed by Omnibus-Type.
+Libre Caslon Display (libre-caslon-display-latin-*.woff2)
+  Copyright 2020 The Libre Caslon Project Authors (https://github.com/impallari/Libre-Caslon)
+IM Fell English SC (im-fell-english-sc-latin-*.woff2)
+  Copyright 2010 Igino Marini (http://www.iginomarini.com/fell/)
 Source Serif 4 (source-serif-4-latin-*.woff2)
   Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 

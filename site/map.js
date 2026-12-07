@@ -25,6 +25,15 @@ export function buildMap(svg, counts, onPick) {
   const vals = MAP_REGIONS.map((r) => counts[r] || 0);
   const order = [...MAP_REGIONS].sort((a, b) => (counts[a] || 0) - (counts[b] || 0));
   const rank = Object.fromEntries(order.map((r, i) => [r, i]));
+  const grat = document.createElementNS(NS, "g");
+  grat.classList.add("grat");
+  let gd = "";
+  for (let lon = -180; lon <= 180; lon += 30) gd += `M${X(lon)},0V${MAP_H}`;
+  for (let lat = -60; lat <= LAT_MAX; lat += 20) gd += `M0,${Y(lat)}H${MAP_W}`;
+  const gp = document.createElementNS(NS, "path");
+  gp.setAttribute("d", gd);
+  grat.appendChild(gp);
+  svg.appendChild(grat);
   const groups = {};
   for (const region of MAP_REGIONS) {
     const g = document.createElementNS(NS, "g");
@@ -57,18 +66,17 @@ export function buildMap(svg, counts, onPick) {
     "east-asia": "East Asia", "sea-oceania": "SE Asia" };
   for (const region of MAP_REGIONS) {
     const [lo, la] = REGION_LABEL[region];
-    const txt = `${SHORT[region]}  ${counts[region] || 0}`;
+    const txt = `Plate ${MAP_REGIONS.indexOf(region) + 1} · ${SHORT[region]} · ${counts[region] || 0}`;
     const label = document.createElementNS(NS, "g");
     label.classList.add("label");
     label.dataset.region = region;
-    const w = 6 + txt.length * 2.55;
+    const w = 6 + txt.length * 2.15;
     const rect = document.createElementNS(NS, "rect");
-    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 4.6);
-    rect.setAttribute("width", w); rect.setAttribute("height", 9.2);
+    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 3.6);
+    rect.setAttribute("width", w); rect.setAttribute("height", 7.2);
     const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.5);
-    t.setAttribute("xml:space", "preserve");
-    t.textContent = txt;
+    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.1);
+        t.textContent = txt;
     label.append(rect, t);
     label.addEventListener("click", () => onPick(region));
     svg.appendChild(label);
