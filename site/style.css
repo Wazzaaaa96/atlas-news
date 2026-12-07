@@ -116,6 +116,8 @@ h2 { font: 600 13px var(--font); text-transform: uppercase; letter-spacing: .14e
 
 .panel { margin-top: 10px; }
 .panel h3 { font: 600 20px var(--serif); margin: 10px 0 2px; }
+.more { margin: 14px 0 0; border: 1px solid var(--line); background: var(--bg2); color: var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 13.5px; }
+.more:hover { border-color: var(--accent); }
 .region-list { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 32px; }
 
 /* Sectors */

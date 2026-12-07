@@ -126,8 +126,18 @@ function renderRegions(data) {
     const items = data.regions?.[currentRegion] || [];
     if (!items.length) panel.append(el("p", "empty", "Nothing new here right now."));
     const list = el("div", "region-list");
-    items.forEach((s) => list.append(story(s, { framings: false })));
-    panel.append(list);
+    const PAGE = 14;
+    let shown = 0;
+    const more = el("button", "more");
+    const showMore = () => {
+      items.slice(shown, shown + PAGE).forEach((s) => list.append(story(s, { framings: false })));
+      shown = Math.min(items.length, shown + PAGE);
+      more.textContent = `Show ${Math.min(PAGE, items.length - shown)} more`;
+      more.hidden = shown >= items.length;
+    };
+    more.addEventListener("click", showMore);
+    panel.append(list, more);
+    showMore();
   }
   paint();
 }

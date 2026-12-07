@@ -68,7 +68,7 @@ def build(now: datetime | None = None) -> dict:
     clusters = cluster(world)
     heads = headlines(clusters)
     seen = Seen()  # one story appears once on the whole page
-    regions = regional(clusters, heads, seen=seen)
+    regions = regional(clusters, heads, per_region=200, seen=seen)
 
     alerts, alert_health = fetch_alerts(now)
     history = update_history(_read(DATA / "history.json", {}), clusters, heads, now)
