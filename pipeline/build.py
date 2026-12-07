@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from .alerts import fetch_alerts
-from .cluster import Cluster, cluster, headlines, regional, region_counts
+from .cluster import Cluster, Seen, cluster, headlines, regional, region_counts
 from .extras import fetch_markets, fetch_next_launch
 from .fetch import clean, fetch_all
 from .models import REGIONS
@@ -67,7 +67,8 @@ def build(now: datetime | None = None) -> dict:
     items = world + clean([i for i in raw if i.sector], now, max_age_hours=14 * 24)
     clusters = cluster(world)
     heads = headlines(clusters)
-    regions = regional(clusters, heads)
+    seen = Seen()  # one story appears once on the whole page
+    regions = regional(clusters, heads, seen=seen)
 
     alerts, alert_health = fetch_alerts(now)
     history = update_history(_read(DATA / "history.json", {}), clusters, heads, now)
@@ -77,8 +78,8 @@ def build(now: datetime | None = None) -> dict:
         "alerts": alerts,
         "headlines": [headline_json(c) for c in heads],
         "regions": {r: [region_json(c, r) for c in cs] for r, cs in regions.items()},
-        "region_counts": region_counts(clusters, heads),
-        "sectors": build_sectors(items, cfg),
+        "region_counts": {r: len(cs) for r, cs in regions.items()},
+        "sectors": build_sectors(items, cfg, seen=seen),
         "markets": fetch_markets(cfg.get("markets") or []),
         "launch": fetch_next_launch(now),
         "deadlines": next_deadlines(cfg.get("germany_deadlines") or [], now.date()),
@@ -88,6 +89,10 @@ def build(now: datetime | None = None) -> dict:
                                     feed_health | alert_health, now)}
     week = {"generated": now.isoformat(), "stories": week_top(history, now)}
 
+    ok_feeds = sum(1 for v in feed_health.values() if v["ok"])
+    if ok_feeds < len(sources) // 2 or len(world) < 100:
+        # Something is badly wrong (outage, network block). Keep the last good page up.
+        raise SystemExit(f"refusing to publish: only {ok_feeds} feeds / {len(world)} world items")
     _write(DATA / "today.json", today)
     _write(DATA / "week.json", week)
     _write(DATA / "health.json", health)
@@ -101,5 +106,4 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     summary = build()
     print(json.dumps(summary))
-    # Fail the run only if nearly everything is down (e.g. network outage), so stale data stays up.
-    sys.exit(1 if summary["feeds_ok"] < 5 else 0)
+    sys.exit(0)

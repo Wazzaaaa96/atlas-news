@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timedelta
 
-from .cluster import Cluster, similar
+from .cluster import Cluster, near_duplicate, similar
 
 MIN_SCORE_TO_REMEMBER = 5
 WEEK = timedelta(days=7)
@@ -44,7 +44,14 @@ def week_score(e: dict) -> int:
 
 
 def week_top(history: dict, now: datetime, n: int = 15) -> list[dict]:
-    ranked = sorted(history.values(), key=week_score, reverse=True)[:n]
+    ranked, toks = [], []
+    for e in sorted(history.values(), key=week_score, reverse=True):
+        t = frozenset(e["tokens"])
+        if any(near_duplicate(t, o) for o in toks):
+            continue  # same story tracked twice: keep the higher-ranked one
+        toks.append(t); ranked.append(e)
+        if len(ranked) == n:
+            break
     return [{"title": e["title"], "url": e["url"], "summary": e["summary"], "source": e["source"],
              "sources_count": len(e["sources"]), "continents": e["continents"],
              "headline_hours": e["headline_hours"], "first_seen": e["first_seen"],

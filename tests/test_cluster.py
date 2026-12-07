@@ -68,3 +68,17 @@ def test_common_words_do_not_merge_stories():
             [it(f"Gaza ceasefire vote delayed {k}", "AJ", "mena", k) for k in range(2)] + \
             [it(f"Gaza hospital fuel runs out {k}", "NPR", "north-america", k) for k in range(2)]
     assert len(cluster(items)) == 3
+
+
+def test_story_shown_once_across_headlines_and_regions():
+    heads_src = [it("UN climate summit ends with fossil fuel deal", s, r) for s, r in
+                 [("BBC", "europe"), ("NHK", "east-asia"), ("CBC", "north-america")]]
+    echo = [it("Fossil fuel deal at UN climate summit criticised by activists", "DW", "europe")]
+    twins = [it("Spain floods kill dozens in Valencia region", "BBC", "europe"),
+             it("Dozens dead as floods hit Valencia, Spain", "France 24", "europe", 5)]
+    cs = cluster(heads_src + echo + twins)
+    hs = headlines(cs)
+    reg = regional(cs, hs)
+    titles = [c.title for c in reg["europe"]]
+    assert not any("climate" in t.lower() for t in titles)
+    assert sum("Valencia" in t for t in titles) == 1

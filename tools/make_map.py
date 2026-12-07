@@ -66,6 +66,10 @@ def main(path):
     shapes = []
     for name, polys in decode(topo):
         for p in polys:
+            # Shapes crossing the 180° line (Russia's far east, Fiji) wrap around the map and would
+            # fill a whole row of dots. Shift their western half by +360 so they stay contiguous.
+            if max(q[0] for q in p[0]) - min(q[0] for q in p[0]) > 180:
+                p = [[(x + 360 if x < 0 else x, y) for x, y in r] for r in p]
             outer = p[0]
             xs = [q[0] for q in outer]; ys = [q[1] for q in outer]
             shapes.append((name, (min(xs), min(ys), max(xs), max(ys)), p))
@@ -77,7 +81,8 @@ def main(path):
         lon = -180 + (STEP / 2 if row % 2 else 0)  # offset rows: hex-like pattern
         while lon < 180:
             for name, (x0, y0, x1, y1), p in shapes:
-                if x0 <= lon <= x1 and y0 <= lat <= y1 and inside(lon, lat, p[0]) and not any(inside(lon, lat, h) for h in p[1:]):
+                lx = lon + 360 if x1 > 180 and lon < 0 else lon
+                if x0 <= lx <= x1 and y0 <= lat <= y1 and inside(lx, lat, p[0]) and not any(inside(lx, lat, h) for h in p[1:]):
                     r = region_for(name, lon, lat)
                     if r:
                         dots.append((round(lon + 180, 1), round(LAT_MAX - lat, 1), regions.index(r)))

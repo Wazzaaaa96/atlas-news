@@ -1,7 +1,7 @@
 from __future__ import annotations
 from datetime import date
 
-from .cluster import similar, tokens
+from .cluster import Seen, near_duplicate, tokens
 from .models import Item
 
 PER_FILTER = 5
@@ -34,11 +34,11 @@ def _route(item: Item, cfg: dict) -> str | None:
     return None
 
 
-def _pick(items: list[Item], n: int = PER_FILTER) -> list[dict]:
+def _pick(items: list[Item], n: int = PER_FILTER, seen: Seen | None = None) -> list[dict]:
     out, toks = [], []
     for i in sorted(items, key=lambda x: x.published, reverse=True):
         t = tokens(i.title)
-        if any(similar(t, o) for o in toks):
+        if any(near_duplicate(t, o) for o in toks) or (seen and seen.dup(t)):
             continue
         toks.append(t); out.append(i.to_json())
         if len(out) == n:
@@ -46,7 +46,7 @@ def _pick(items: list[Item], n: int = PER_FILTER) -> list[dict]:
     return out
 
 
-def build_sectors(items: list[Item], cfg: dict) -> dict[str, dict[str, list[dict]]]:
+def build_sectors(items: list[Item], cfg: dict, seen: Seen | None = None) -> dict[str, dict[str, list[dict]]]:
     buckets: dict[str, dict[str, list[Item]]] = {}
     for i in items:
         if not i.sector:
@@ -60,9 +60,9 @@ def build_sectors(items: list[Item], cfg: dict) -> dict[str, dict[str, list[dict
             b.setdefault(f, []).append(i)
     out = {}
     for sector, b in buckets.items():
-        out[sector] = {"all": _pick(b["all"])}
+        out[sector] = {"all": _pick(b["all"], seen=seen)}
         for f in FILTER_ORDER.get(sector, []):
-            out[sector][f] = _pick(b.get(f, []))
+            out[sector][f] = _pick(b.get(f, []), seen=seen)
     return out
 
 

@@ -40,6 +40,26 @@ def similar(a: frozenset, b: frozenset) -> bool:
     return (shared >= 3 and jac >= 0.2) or (shared >= 2 and jac >= 0.5)
 
 
+def near_duplicate(a: frozenset, b: frozenset) -> bool:
+    """Looser than `similar`: used to keep the same story from appearing twice on the page."""
+    if not a or not b:
+        return False
+    shared = len(a & b)
+    return shared >= 3 or (shared >= 2 and shared / min(len(a), len(b)) >= 0.4)
+
+
+class Seen:
+    """Token sets of everything already shown on the page."""
+    def __init__(self):
+        self.items: list[frozenset] = []
+
+    def dup(self, t: frozenset) -> bool:
+        return any(near_duplicate(t, o) for o in self.items)
+
+    def add(self, t: frozenset) -> None:
+        self.items.append(t)
+
+
 @dataclass
 class Cluster:
     items: list[Item] = field(default_factory=list)
@@ -164,13 +184,18 @@ def headlines(clusters: list[Cluster], n: int = 10) -> list[Cluster]:
     return hs[:n]
 
 
-def regional(clusters: list[Cluster], heads: list[Cluster], per_region: int = 15) -> dict[str, list[Cluster]]:
+def regional(clusters: list[Cluster], heads: list[Cluster], per_region: int = 30,
+             seen: "Seen | None" = None) -> dict[str, list[Cluster]]:
     head_ids = {id(c) for c in heads}
+    seen = seen or Seen()
+    for h in heads:
+        seen.add(h.lead_tokens)
     out: dict[str, list[Cluster]] = {r: [] for r in REGIONS}
     rest = [c for c in clusters if id(c) not in head_ids and c.place]
     rest.sort(key=lambda c: (c.score, max(i.published for i in c.items)), reverse=True)
     for c in rest:
-        if len(out[c.place]) < per_region:
+        if len(out[c.place]) < per_region and not seen.dup(c.lead_tokens):
+            seen.add(c.lead_tokens)
             out[c.place].append(c)
     return out
 
