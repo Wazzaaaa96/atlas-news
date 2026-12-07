@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Atlas · World news by continent</title>
   <meta name="description" content="An hourly world briefing, ranked by how many continents report each story">
-  <meta name="theme-color" content="#0b0d14">
+  <meta name="theme-color" content="#1238a8">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg?v=3" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
+  <link rel="icon" href="icons/icon.svg?v=4" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=4">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-  <header class="top">
-    <div class="top-inner">
+  <header class="masthead">
+    <div class="mast-inner">
       <a class="brand" href="./" aria-label="Atlas, home">
         <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
         <span>Atlas</span>
@@ -26,61 +27,75 @@
         <button role="tab" data-view="today" aria-selected="true">Today</button>
         <button role="tab" data-view="week" aria-selected="false">This week</button>
       </nav>
-      <div class="status mono" id="status">Loading</div>
+      <div class="status" id="status">Loading</div>
     </div>
   </header>
+  <div class="bandrow">
+    <div class="bandrow-inner">
+      <span id="datestamp"></span>
+      <span id="edition"></span>
+      <span class="status-phone" id="status-phone"></span>
+    </div>
+  </div>
 
   <div id="alerts" class="alerts" hidden></div>
 
   <main>
-    <section id="view-today">
+    <div id="view-today">
       <section class="section" aria-labelledby="h-head">
         <header class="section-head">
-          <h2 id="h-head">Headlines</h2>
-          <p>Stories reported on three or more continents</p>
+          <h2 id="h-head">Top stories</h2>
+          <p>Reported on three or more continents</p>
         </header>
-        <div id="headlines" class="headlines"></div>
+        <div id="headlines" class="timetable"></div>
       </section>
 
       <section class="section" aria-labelledby="h-map">
         <header class="section-head">
           <h2 id="h-map">Around the world</h2>
-          <p>News from each region, without the headlines above</p>
+          <p>News from each region, without the top stories above</p>
         </header>
-        <div class="map-card">
-          <svg id="map" class="map" role="group" aria-label="World regions"></svg>
-        </div>
-        <div id="region-tabs" class="tabs scroll" role="tablist" aria-label="Regions"></div>
-        <div id="region-panel" class="region-panel"></div>
       </section>
+      <div class="band-full">
+        <div class="band-inner">
+          <svg id="map" class="map" role="group" aria-label="World regions"></svg>
+          <div id="region-tabs" class="freq" role="tablist" aria-label="Regions"></div>
+        </div>
+      </div>
+      <div class="section section-plain">
+        <div id="region-panel" class="region-panel"></div>
+      </div>
 
       <section class="section" aria-labelledby="h-sec">
         <header class="section-head">
           <h2 id="h-sec">Your topics</h2>
+          <p>Your programmes, the last two weeks</p>
         </header>
         <div id="sectors" class="sectors"></div>
       </section>
-    </section>
+    </div>
 
-    <section id="view-week" hidden>
+    <div id="view-week" hidden>
       <section class="section" aria-labelledby="h-week">
         <header class="section-head">
           <h2 id="h-week">This week</h2>
           <p>The last 7 days, most widely reported first</p>
         </header>
-        <ol id="week" class="week"></ol>
+        <ol id="week" class="timetable week"></ol>
       </section>
-    </section>
+    </div>
   </main>
 
   <footer class="foot">
-    <details>
-      <summary id="health-summary">Sources</summary>
-      <ul id="health" class="health"></ul>
-    </details>
-    <p>Updated every hour from public news feeds. Every headline links to the original outlet.</p>
+    <div class="foot-inner">
+      <details>
+        <summary id="health-summary">Source status</summary>
+        <ul id="health" class="health"></ul>
+      </details>
+      <p>Updated every hour from public news feeds. Every headline links to the original outlet.</p>
+    </div>
   </footer>
 
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

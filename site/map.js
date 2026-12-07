@@ -33,7 +33,7 @@ export function buildMap(svg, counts, onPick) {
     g.setAttribute("tabindex", "0");
     g.setAttribute("role", "button");
     g.setAttribute("aria-label", `${REGION_NAME[region]}: ${counts[region] || 0} stories`);
-    g.style.setProperty("--heat", (0.1 + 0.9 * rank[region] / (MAP_REGIONS.length - 1)).toFixed(2)); // busiest region brightest, evenly stepped
+    g.style.setProperty("--heat", (0.25 + 0.6 * rank[region] / (MAP_REGIONS.length - 1)).toFixed(2)); // busiest region most opaque, evenly stepped 0.25..0.85
     g.addEventListener("click", () => onPick(region));
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(region); } });
     groups[region] = g;
@@ -51,7 +51,7 @@ export function buildMap(svg, counts, onPick) {
     p.setAttribute("d", d[region].join(""));
     groups[region].appendChild(p);
   }
-  // Labels on top of all dots: short name and count, set in mono like a dateline.
+  // Labels on top of all dots: short name and count; styling lives in style.css.
   const SHORT = { "north-america": "N. America", "latin-america": "Latin America", "europe": "Europe",
     "mena": "Middle East", "sub-saharan-africa": "Africa", "south-asia": "South Asia",
     "east-asia": "East Asia", "sea-oceania": "SE Asia" };
@@ -61,12 +61,12 @@ export function buildMap(svg, counts, onPick) {
     const label = document.createElementNS(NS, "g");
     label.classList.add("label");
     label.dataset.region = region;
-    const w = 6 + txt.length * 2.78;
+    const w = 6 + txt.length * 2.55;
     const rect = document.createElementNS(NS, "rect");
-    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 4.5);
-    rect.setAttribute("width", w); rect.setAttribute("height", 9); rect.setAttribute("rx", 2);
+    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 4.6);
+    rect.setAttribute("width", w); rect.setAttribute("height", 9.2);
     const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.6);
+    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.5);
     t.setAttribute("xml:space", "preserve");
     t.textContent = txt;
     label.append(rect, t);
