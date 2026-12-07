@@ -34,6 +34,7 @@ regions:
     - {name: Dawn, url: "https://www.dawn.com/feeds/home"}
     - {name: Times of India, url: "https://timesofindia.indiatimes.com/rssfeeds/296589292.cms"}
     - {name: The Daily Star, url: "https://www.thedailystar.net/frontpage/rss.xml"}
+    - {name: The Hindu National, url: "https://www.thehindu.com/news/national/feeder/default.rss"}
   east-asia:
     - {name: NHK World, url: "https://www3.nhk.or.jp/nhkworld/en/news/feeds/"}
     - {name: South China Morning Post, url: "https://www.scmp.com/rss/91/feed"}
@@ -45,6 +46,10 @@ regions:
     - {name: The Straits Times, url: "https://www.straitstimes.com/news/world/rss.xml"}
     - {name: RNZ, url: "https://www.rnz.co.nz/rss/world.xml"}
     - {name: Malay Mail, url: "https://www.malaymail.com/feed/rss/"}
+    - {name: The Star Malaysia, url: "https://www.thestar.com.my/rss/News/Nation"}
+    - {name: Straits Times Asia, url: "https://www.straitstimes.com/news/asia/rss.xml"}
+    - {name: Bangkok Post, url: "https://www.bangkokpost.com/rss/data/topstories.xml"}
+    - {name: Rappler, url: "https://www.rappler.com/feed/"}
 
 sectors:
   ai:

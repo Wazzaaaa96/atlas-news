@@ -85,16 +85,21 @@ h2 { font: 600 13px var(--font); text-transform: uppercase; letter-spacing: .14e
 /* Map */
 .map-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
 .map { width: 100%; height: auto; display: block; }
-.region polygon {
-  fill: color-mix(in srgb, var(--accent) calc(12% + var(--heat) * 38%), #1c2436);
-  stroke: var(--bg); stroke-width: .5; transition: fill .2s;
-}
+.map-wrap { position: relative; overflow: hidden;
+  background: radial-gradient(80% 90% at 50% 40%, rgba(110, 168, 255, .07), transparent 70%), var(--card); }
 .region { cursor: pointer; outline: none; }
-.region:hover polygon, .region:focus-visible polygon { fill: color-mix(in srgb, var(--accent) 60%, #1c2436); }
-.region.on polygon { fill: var(--accent); }
-.badge circle { fill: var(--bg); stroke: var(--accent); stroke-width: .7; }
+.region .dots {
+  fill: color-mix(in srgb, var(--accent) calc(22% + var(--heat) * 40%), #26314a);
+  transition: fill .25s, opacity .25s;
+}
+.map:has(.region:hover) .region:not(:hover) .dots { opacity: .55; }
+.region:hover .dots, .region:focus-visible .dots { fill: color-mix(in srgb, var(--accent) 75%, #26314a); }
+.region.on .dots { fill: var(--accent); filter: drop-shadow(0 0 1.6px rgba(110, 168, 255, .75)); }
+.badge { cursor: pointer; }
+.badge rect { fill: rgba(11, 15, 23, .88); stroke: rgba(110, 168, 255, .55); stroke-width: .4; }
 .badge text { fill: var(--text); font: 700 6px var(--font); text-anchor: middle; pointer-events: none; }
-.region.on .badge circle { fill: #0b0f17; stroke: #fff; }
+.badge.on rect { fill: #fff; stroke: #fff; }
+.badge.on text { fill: #0b0f17; }
 
 .chips { display: flex; gap: 8px; margin: 14px 0 4px; }
 .chips.scroll { overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; scroll-snap-type: x proximity; }

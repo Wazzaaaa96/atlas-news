@@ -114,7 +114,7 @@ function renderRegions(data) {
     chips.append(b);
   }
   function paint() {
-    document.querySelectorAll("#map .region").forEach((g) => g.classList.toggle("on", g.dataset.region === currentRegion));
+    document.querySelectorAll("#map .region, #map .badge").forEach((g) => g.classList.toggle("on", g.dataset.region === currentRegion));
     chips.querySelectorAll(".chip").forEach((c) => {
       const on = c.dataset.region === currentRegion;
       c.setAttribute("aria-selected", on);

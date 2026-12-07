@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from .alerts import fetch_alerts
-from .cluster import Cluster, cluster, headlines, regional
+from .cluster import Cluster, cluster, headlines, regional, region_counts
 from .extras import fetch_markets, fetch_next_launch
 from .fetch import clean, fetch_all
 from .models import REGIONS
@@ -41,8 +41,7 @@ def headline_json(c: Cluster) -> dict:
 
 
 def region_json(c: Cluster, region: str) -> dict:
-    own = [i for i in c.items if i.region == region]
-    lead = max(own, key=lambda i: (len(i.summary) > 0, i.published))
+    lead = c.lead
     return {"title": lead.title, "url": lead.url, "summary": lead.summary, "source": lead.source,
             "published": lead.published.isoformat(), "sources_count": len(c.sources)}
 
@@ -78,7 +77,7 @@ def build(now: datetime | None = None) -> dict:
         "alerts": alerts,
         "headlines": [headline_json(c) for c in heads],
         "regions": {r: [region_json(c, r) for c in cs] for r, cs in regions.items()},
-        "region_counts": {r: sum(1 for c in clusters if r in c.regions and c not in heads) for r in REGIONS},
+        "region_counts": region_counts(clusters, heads),
         "sectors": build_sectors(items, cfg),
         "markets": fetch_markets(cfg.get("markets") or []),
         "launch": fetch_next_launch(now),

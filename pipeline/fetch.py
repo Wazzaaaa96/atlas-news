@@ -19,6 +19,7 @@ def strip_html(s: str) -> str:
     s = _TAG.sub(" ", s or "")
     s = html.unescape(s)
     s = _TAG.sub(" ", s)  # tags that were entity-encoded
+    s = s.replace('\\"', '"')  # some feeds double-escape quotes
     return _WS.sub(" ", s).strip()
 
 

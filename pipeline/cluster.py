@@ -2,6 +2,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from collections import Counter
+
+from .geo import place_of
 from .models import Item, REGIONS
 
 HEADLINE_MIN_CONTINENTS = 3
@@ -53,6 +56,15 @@ class Cluster:
     @property
     def regions(self) -> set[str]:
         return {i.region for i in self.items if i.region}
+
+    @property
+    def place(self) -> str | None:
+        """Region the story is about; falls back to where most of its outlets are."""
+        if not hasattr(self, "_place"):
+            home = Counter(i.region for i in self.items if i.region).most_common(1)
+            lead = self.lead
+            self._place = place_of(lead.title, lead.summary, home[0][0] if home else None)
+        return self._place
 
     @property
     def score(self) -> int:
@@ -121,10 +133,18 @@ def headlines(clusters: list[Cluster], n: int = 10) -> list[Cluster]:
 def regional(clusters: list[Cluster], heads: list[Cluster], per_region: int = 15) -> dict[str, list[Cluster]]:
     head_ids = {id(c) for c in heads}
     out: dict[str, list[Cluster]] = {r: [] for r in REGIONS}
-    rest = [c for c in clusters if id(c) not in head_ids and c.regions]
+    rest = [c for c in clusters if id(c) not in head_ids and c.place]
     rest.sort(key=lambda c: (c.score, max(i.published for i in c.items)), reverse=True)
     for c in rest:
-        for r in c.regions:
-            if len(out[r]) < per_region:
-                out[r].append(c)
+        if len(out[c.place]) < per_region:
+            out[c.place].append(c)
     return out
+
+
+def region_counts(clusters: list[Cluster], heads: list[Cluster]) -> dict[str, int]:
+    head_ids = {id(c) for c in heads}
+    counts = {r: 0 for r in REGIONS}
+    for c in clusters:
+        if id(c) not in head_ids and c.place:
+            counts[c.place] += 1
+    return counts

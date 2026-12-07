@@ -37,3 +37,8 @@ def test_garbage_returns_empty():
 def test_summary_limited_to_three_sentences():
     a = parse_feed(RAW, SRC, NOW)[0]
     assert a.summary == "A strong earthquake struck. Thousands fled. Rescue is under way."
+
+
+def test_double_escaped_quotes_cleaned():
+    from pipeline.fetch import strip_html
+    assert strip_html('said \\"incorrect targeting\\" by') == 'said "incorrect targeting" by'
