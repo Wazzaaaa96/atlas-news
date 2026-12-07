@@ -102,7 +102,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 32px; animation: enter 400m
 .map-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
 .map { width: 100%; height: auto; display: block; }
 .region { cursor: pointer; outline: none; }
-.region .dots { fill: color-mix(in srgb, #8d96ab calc(var(--heat) * 100%), #252a36); transition: fill 150ms var(--ease); }
+.region .dots { fill: color-mix(in srgb, #aab2c4 calc(var(--heat) * 100%), #1e222c); transition: fill 150ms var(--ease); }
 .region:hover .dots, .region:focus-visible .dots { fill: #c4cad8; }
 .region.on .dots { fill: var(--accent); }
 .label { cursor: pointer; }

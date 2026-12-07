@@ -48,3 +48,10 @@ def test_summary_that_repeats_title_is_trimmed():
     raw = b"""<rss><channel><item><title>Gaza storms damage tents</title><link>https://x/1</link>
     <description>Gaza storms damage tents Storms have flooded camps. Aid is short.</description></item></channel></rss>"""
     assert parse_feed(raw, SRC, NOW)[0].summary == "Storms have flooded camps. Aid is short."
+
+
+def test_wire_datelines_removed_from_summary():
+    from pipeline.fetch import _DATELINE
+    assert _DATELINE.sub("", "BANJUL, Dec 6 (Reuters) - Gambia's leader won.") == "Gambia's leader won."
+    assert _DATELINE.sub("", "Dec 6 - A preliminary assessment.") == "A preliminary assessment."
+    assert _DATELINE.sub("", "Officials said - nothing") == "Officials said - nothing"

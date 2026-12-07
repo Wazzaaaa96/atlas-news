@@ -22,7 +22,8 @@ const NS = "http://www.w3.org/2000/svg";
 export function buildMap(svg, counts, onPick) {
   svg.setAttribute("viewBox", `0 0 ${MAP_W} ${MAP_H}`);
   svg.textContent = "";
-  const max = Math.max(1, ...Object.values(counts));
+  const vals = MAP_REGIONS.map((r) => counts[r] || 0);
+  const max = Math.max(...vals), min = Math.min(...vals);
   const groups = {};
   for (const region of MAP_REGIONS) {
     const g = document.createElementNS(NS, "g");
@@ -31,7 +32,7 @@ export function buildMap(svg, counts, onPick) {
     g.setAttribute("tabindex", "0");
     g.setAttribute("role", "button");
     g.setAttribute("aria-label", `${REGION_NAME[region]}: ${counts[region] || 0} stories`);
-    g.style.setProperty("--heat", ((counts[region] || 0) / max).toFixed(2));
+    g.style.setProperty("--heat", (0.15 + 0.85 * ((counts[region] || 0) - min) / Math.max(1, max - min)).toFixed(2)); // busiest region brightest
     g.addEventListener("click", () => onPick(region));
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(region); } });
     groups[region] = g;
