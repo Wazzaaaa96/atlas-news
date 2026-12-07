@@ -17,17 +17,23 @@ regions:
     - {name: BBC, url: "https://feeds.bbci.co.uk/news/world/rss.xml"}
     - {name: Deutsche Welle, url: "https://rss.dw.com/rdf/rss-en-world"}
     - {name: France 24, url: "https://www.france24.com/en/rss"}
-    - {name: The Guardian, url: "https://www.theguardian.com/world/rss"}
+    - {name: Sky News, url: "https://feeds.skynews.com/feeds/rss/world.xml"}
+    - {name: Politico Europe, url: "https://www.politico.eu/feed/"}
+    - {name: RTÉ, url: "https://www.rte.ie/feeds/rss/?index=/news/"}
     - {name: Euronews, url: "https://www.euronews.com/rss?level=theme&name=news"}
   mena:
     - {name: Al Jazeera, url: "https://www.aljazeera.com/xml/rss/all.xml"}
-    - {name: Times of Israel, url: "https://www.timesofisrael.com/feed/"}
-    - {name: Arab News, url: "https://www.arabnews.com/rss.xml"}
+    - {name: The National (UAE), url: "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml"}
+    - {name: Jerusalem Post, url: "https://www.jpost.com/rss/rssfeedsheadlines.aspx"}
+    - {name: Asharq Al-Awsat, url: "https://english.aawsat.com/feed"}
+    - {name: BBC Middle East, url: "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml"}
     - {name: Middle East Eye, url: "https://www.middleeasteye.net/rss"}
   sub-saharan-africa:
     - {name: AllAfrica, url: "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"}
-    - {name: Mail & Guardian, url: "https://mg.co.za/feed/"}
-    - {name: News24, url: "https://feeds.news24.com/articles/news24/World/rss"}
+    - {name: Africanews, url: "https://www.africanews.com/feed/rss"}
+    - {name: BBC Africa, url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml"}
+    - {name: Daily Maverick, url: "https://www.dailymaverick.co.za/dmrss/"}
+    - {name: Punch Nigeria, url: "https://punchng.com/feed/"}
     - {name: Premium Times, url: "https://www.premiumtimesng.com/feed"}
   south-asia:
     - {name: The Hindu, url: "https://www.thehindu.com/news/international/feeder/default.rss"}
@@ -36,9 +42,11 @@ regions:
     - {name: The Daily Star, url: "https://www.thedailystar.net/frontpage/rss.xml"}
     - {name: The Hindu National, url: "https://www.thehindu.com/news/national/feeder/default.rss"}
   east-asia:
-    - {name: NHK World, url: "https://www3.nhk.or.jp/nhkworld/en/news/feeds/"}
+    - {name: Japan Today, url: "https://japantoday.com/feed"}
+    - {name: Yonhap, url: "https://en.yna.co.kr/RSS/news.xml"}
     - {name: South China Morning Post, url: "https://www.scmp.com/rss/91/feed"}
-    - {name: Korea Herald, url: "https://www.koreaherald.com/common/rss_xml.php?ct=102"}
+    - {name: The Diplomat, url: "https://thediplomat.com/feed/"}
+    - {name: BBC Asia, url: "https://feeds.bbci.co.uk/news/world/asia/rss.xml"}
     - {name: Japan Times, url: "https://www.japantimes.co.jp/feed/"}
   sea-oceania:
     - {name: CNA, url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311"}
@@ -46,7 +54,7 @@ regions:
     - {name: The Straits Times, url: "https://www.straitstimes.com/news/world/rss.xml"}
     - {name: RNZ, url: "https://www.rnz.co.nz/rss/world.xml"}
     - {name: Malay Mail, url: "https://www.malaymail.com/feed/rss/"}
-    - {name: The Star Malaysia, url: "https://www.thestar.com.my/rss/News/Nation"}
+    - {name: Free Malaysia Today, url: "https://www.freemalaysiatoday.com/feed/"}
     - {name: Straits Times Asia, url: "https://www.straitstimes.com/news/asia/rss.xml"}
     - {name: Bangkok Post, url: "https://www.bangkokpost.com/rss/data/topstories.xml"}
     - {name: Rappler, url: "https://www.rappler.com/feed/"}
@@ -60,18 +68,22 @@ sectors:
   markets:
     - {name: CNBC Markets, url: "https://www.cnbc.com/id/15839069/device/rss/rss.html"}
     - {name: MarketWatch, url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
-    - {name: Yahoo Finance, url: "https://finance.yahoo.com/news/rssindex"}
+    - {name: Investing.com, url: "https://www.investing.com/rss/news.rss"}
+    - {name: FT Markets, url: "https://www.ft.com/markets?format=rss"}
   students:
-    - {name: DAAD, url: "https://www.daad.de/de/der-daad/kommunikation-publikationen/presse/pressemitteilungen/?type=9818", filter: germany}
-    - {name: Studis Online, url: "https://www.studis-online.de/rss/news.xml", filter: germany}
+    - {name: ZEIT Campus, url: "https://newsfeed.zeit.de/campus/index", filter: germany}
+    - {name: Spiegel, url: "https://www.spiegel.de/schlagzeilen/index.rss", filter: germany, keywords_required: true}
+    - {name: The Local Germany, url: "https://www.thelocal.de/feeds/rss.php", filter: germany, keywords_required: true}
     - {name: Tagesschau Bildung, url: "https://www.tagesschau.de/inland/gesellschaft/index~rss2.xml", filter: germany, keywords_required: true}
     - {name: DW Germany, url: "https://rss.dw.com/rdf/rss-en-ger", filter: germany, keywords_required: true}
     - {name: The PIE News, url: "https://thepienews.com/feed/", filter: global}
     - {name: ICEF Monitor, url: "https://monitor.icef.com/feed/", filter: global}
-    - {name: University World News, url: "https://www.universityworldnews.com/rss.php", filter: global}
+    - {name: Inside Higher Ed, url: "https://www.insidehighered.com/rss.xml", filter: global, keywords_required: true}
+    - {name: Times Higher Education, url: "https://www.timeshighereducation.com/rss.xml", filter: global}
     - {name: CIC News, url: "https://www.cicnews.com/feed", filter: pathways}
-    - {name: Schengen News, url: "https://schengen.news/feed/", filter: pathways}
-    - {name: Guardian Immigration, url: "https://www.theguardian.com/uk/immigration/rss", filter: pathways, keywords_required: true}
+    - {name: VisaGuide News, url: "https://visaguide.world/news/feed/", filter: pathways}
+    - {name: UK Visas and Immigration, url: "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=uk-visas-and-immigration", filter: pathways}
+    - {name: Canada Immigration News, url: "https://www.canada.ca/en/immigration-refugees-citizenship/news.atom.xml", filter: pathways}
   health:
     - {name: WHO News, url: "https://www.who.int/rss-feeds/news-english.xml"}
     - {name: STAT News, url: "https://www.statnews.com/feed/"}
@@ -81,12 +93,14 @@ sectors:
     - {name: Phys.org, url: "https://phys.org/rss-feed/"}
     - {name: ScienceDaily, url: "https://www.sciencedaily.com/rss/top/science.xml"}
     - {name: NASA, url: "https://www.nasa.gov/news-release/feed/"}
-    - {name: ESA, url: "https://www.esa.int/rssfeed/Our_Activities/Space_Science"}
+    - {name: SpaceNews, url: "https://spacenews.com/feed/", filter: space}
+    - {name: Universe Today, url: "https://www.universetoday.com/feed/", filter: space}
     - {name: Space.com, url: "https://www.space.com/feeds/all", filter: space}
   renewables:
     - {name: Electrek, url: "https://electrek.co/feed/"}
     - {name: CleanTechnica, url: "https://cleantechnica.com/feed/"}
-    - {name: Renewables Now, url: "https://renewablesnow.com/news/news_feed/?format=rss"}
+    - {name: Renewable Energy World, url: "https://www.renewableenergyworld.com/feed/"}
+    - {name: Canary Media, url: "https://www.canarymedia.com/rss.rss"}
     - {name: PV Magazine, url: "https://www.pv-magazine.com/feed/"}
 
 # Keyword rules that sort sector items into filter buttons (lowercase, matched on title + summary).

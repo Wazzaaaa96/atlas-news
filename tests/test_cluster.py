@@ -48,3 +48,23 @@ def test_headline_needs_three_continents():
 
 def test_tokens_drop_stopwords():
     assert "the" not in tokens("The quake in the city")
+
+
+def test_differently_worded_headlines_about_same_person_merge():
+    a = [it("Gadi Eisenkot set to become Israel's next prime minister", s, r) for s, r in
+         [("NPR", "north-america"), ("BBC", "europe"), ("AJ", "mena")]]
+    b = [it("Eisenkot says he has formed a government to replace Netanyahu", s, r) for s, r in
+         [("CNA", "sea-oceania"), ("DW", "europe")]]
+    other = [it("Netanyahu trial resumes in Jerusalem court", "TOI", "mena"),
+             it("Netanyahu allies protest in Tel Aviv", "AJ", "mena")]
+    cs = cluster(a + b + other)
+    big = max(cs, key=lambda c: len(c.items))
+    assert len(big.items) == 5
+    assert all("Eisenkot" not in i.title for c in cs if c is not big for i in c.items)
+
+
+def test_common_words_do_not_merge_stories():
+    items = [it(f"Gaza aid convoy reaches north {k}", "BBC", "europe", k) for k in range(2)] + \
+            [it(f"Gaza ceasefire vote delayed {k}", "AJ", "mena", k) for k in range(2)] + \
+            [it(f"Gaza hospital fuel runs out {k}", "NPR", "north-america", k) for k in range(2)]
+    assert len(cluster(items)) == 3

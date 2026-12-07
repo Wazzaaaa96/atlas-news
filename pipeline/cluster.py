@@ -121,7 +121,41 @@ def cluster(items: list[Item]) -> list[Cluster]:
             index.setdefault(w, [])
             if target not in index[w]:
                 index[w].append(target)
-    return clusters
+    return merge_by_rare_names(clusters)
+
+
+def merge_by_rare_names(clusters: list[Cluster], min_mentions: int = 4, purity: float = 0.9) -> list[Cluster]:
+    """Second pass: join clusters that share a story-specific word (e.g. a person's name such as
+    'Eisenkot') even when the rest of the headline is worded differently. A word is story-specific
+    when it appears in >= min_mentions titles and >= 90% of them sit in the two clusters being joined."""
+    where: dict[str, list[int]] = {}
+    for cid, c in enumerate(clusters):
+        for t in c.toks:
+            for w in t:
+                if len(w) >= 5 and not w.isdigit():
+                    where.setdefault(w, []).append(cid)
+    parent = list(range(len(clusters)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for w, cids in where.items():
+        if len(cids) < min_mentions:
+            continue
+        counts = Counter(cids).most_common(2)
+        if len(counts) == 2 and (counts[0][1] + counts[1][1]) / len(cids) >= purity and counts[1][1] >= 2:
+            a, b = find(counts[0][0]), find(counts[1][0])
+            if a != b:
+                parent[b] = a
+    merged: dict[int, Cluster] = {}
+    for cid, c in enumerate(clusters):
+        root = merged.setdefault(find(cid), Cluster())
+        root.items.extend(c.items)
+        root.toks.extend(c.toks)
+    return list(merged.values())
 
 
 def headlines(clusters: list[Cluster], n: int = 10) -> list[Cluster]:
