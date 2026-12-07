@@ -42,7 +42,6 @@ regions:
     - {name: The Daily Star, url: "https://www.thedailystar.net/frontpage/rss.xml"}
     - {name: The Hindu National, url: "https://www.thehindu.com/news/national/feeder/default.rss"}
   east-asia:
-    - {name: Japan Today, url: "https://japantoday.com/feed"}
     - {name: Yonhap, url: "https://en.yna.co.kr/RSS/news.xml"}
     - {name: South China Morning Post, url: "https://www.scmp.com/rss/91/feed"}
     - {name: The Diplomat, url: "https://thediplomat.com/feed/"}
@@ -79,11 +78,9 @@ sectors:
     - {name: The PIE News, url: "https://thepienews.com/feed/", filter: global}
     - {name: ICEF Monitor, url: "https://monitor.icef.com/feed/", filter: global}
     - {name: Inside Higher Ed, url: "https://www.insidehighered.com/rss.xml", filter: global, keywords_required: true}
-    - {name: Times Higher Education, url: "https://www.timeshighereducation.com/rss.xml", filter: global}
     - {name: CIC News, url: "https://www.cicnews.com/feed", filter: pathways}
     - {name: VisaGuide News, url: "https://visaguide.world/news/feed/", filter: pathways}
     - {name: UK Visas and Immigration, url: "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=uk-visas-and-immigration", filter: pathways}
-    - {name: Canada Immigration News, url: "https://www.canada.ca/en/immigration-refugees-citizenship/news.atom.xml", filter: pathways}
   health:
     - {name: WHO News, url: "https://www.who.int/rss-feeds/news-english.xml"}
     - {name: STAT News, url: "https://www.statnews.com/feed/"}

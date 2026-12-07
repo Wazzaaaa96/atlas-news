@@ -1,5 +1,7 @@
 # Atlas · personal world news dashboard
 
+**Live site: https://wazzaaaa96.github.io/atlas-news/**
+
 Free, self-updating news dashboard. Every hour a GitHub Action reads ~60 RSS feeds from every
 region plus official alert feeds, groups stories, ranks them, and publishes a static page to GitHub Pages.
 Nothing runs on your own device.
@@ -14,6 +16,17 @@ Nothing runs on your own device.
 - **Your sectors**: AI, Markets (live figures), Students & Immigration (Germany · Global · Pathways),
   Health, Science (Space · Physics · Maths · Other, launch countdown), Renewable energy.
 - **Footer**: every source and whether it's working.
+
+## How it updates itself
+1. Every hour (at :17 past), GitHub starts the job in `.github/workflows/update.yml` on its own servers.
+2. The job reads every feed in `sources.yaml`, groups and ranks the stories, and writes the results to `site/data/`.
+3. It saves those files back into this repository (that's the `data: update …` commits). This keeps the
+   hourly schedule active, since GitHub pauses schedules on repositories with no activity for 60 days.
+4. It publishes the `site/` folder to GitHub Pages. Opening the page loads the newest files.
+
+Nothing runs on your devices, and it costs nothing: public repositories get GitHub Actions and Pages for free.
+A run can be started by hand from the **Actions** tab → *Update news* → *Run workflow*.
+If a feed breaks, the run carries on without it and the page footer shows it in red.
 
 ## Change sources
 Edit `sources.yaml` on GitHub (pencil icon) and commit. The next hourly run uses it.
