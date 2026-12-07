@@ -73,7 +73,13 @@ a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .lead-framings .framings { margin-top: 0; }
 .framings-title { font-size: 14px; color: var(--blue); margin: 4px 0 8px; }
 .lead-framings .framings li { grid-template-columns: 110px minmax(0, 1fr); }
-@media (max-width: 900px) { .lead-body { grid-template-columns: 1fr; gap: 20px; } }
+.has-photo .lead-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; }
+.has-photo .lead-framings { margin-top: 24px; }
+.has-photo .lead-framings .framings li { grid-template-columns: 1fr; gap: 2px; }
+.lead-photo { margin: 0; }
+.lead-photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--ink); background: var(--paper2); filter: saturate(.85) contrast(1.02); }
+.lead-photo figcaption { font: italic 400 13px/1.4 var(--serif); color: var(--ink2); margin-top: 6px; }
+@media (max-width: 900px) { .lead-body, .has-photo .lead-body { grid-template-columns: 1fr; gap: 20px; } }
 .conts { display: inline-flex; gap: 4px; vertical-align: baseline; font: normal 400 13px/1 var(--fell); letter-spacing: .02em; }
 .conts span { color: var(--ink-faint); }
 .conts span.on { color: var(--blue); }
@@ -114,7 +120,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .region.on .dots { fill: var(--ink); fill-opacity: .9; }
 .label { cursor: pointer; }
 .label rect { fill: var(--paper); fill-opacity: .82; stroke: var(--blue); stroke-width: .2; }
-.label text { font-family: var(--fell); font-size: 3.1px; text-anchor: middle; fill: var(--ink); letter-spacing: .35px; pointer-events: none; }
+.label text { font-family: var(--fell); font-size: 4px; text-anchor: middle; fill: var(--ink); letter-spacing: .2px; pointer-events: none; }
 .label.on rect { fill: var(--ink); fill-opacity: 1; }
 .label.on text { fill: var(--paper); }
 .legend { display: flex; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; font-style: italic; color: var(--ink2); font-size: 13px; margin-top: 5px; }

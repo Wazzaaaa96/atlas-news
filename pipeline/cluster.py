@@ -118,6 +118,18 @@ class Cluster:
         return "-".join(sorted(self.lead_tokens)[:8])
 
     @property
+    def image_item(self) -> Item | None:
+        """The lead if it has a photo, else the newest item from any outlet that attached one."""
+        if self.lead.image:
+            return self.lead
+        imgs = sorted((i for i in self.items if i.image), key=lambda i: i.published, reverse=True)
+        return imgs[0] if imgs else None
+
+    @property
+    def image(self) -> str | None:
+        return self.image_item.image if self.image_item else None
+
+    @property
     def lead_tokens(self) -> frozenset:
         return self.toks[self.items.index(self.lead)]
 

@@ -48,6 +48,33 @@ def _date(entry, now: datetime) -> datetime:
     return now
 
 
+_IMG_SRC = re.compile(r'<img[^>]+src=["\'](https://[^"\']+)', re.I)
+_IMG_EXT = re.compile(r"\.(jpe?g|png|webp)(\?|$)", re.I)
+
+
+def _image(e) -> str | None:
+    """Best-effort photo URL from common RSS/Atom image fields. Only https, never tracking pixels."""
+    cands = []
+    for m in (e.get("media_content") or []):
+        if m.get("medium") in (None, "image") or str(m.get("type", "")).startswith("image"):
+            cands.append((int(m.get("width") or 0), m.get("url")))
+    for m in (e.get("media_thumbnail") or []):
+        cands.append((int(m.get("width") or 0), m.get("url")))
+    for l in (e.get("links") or []) + (e.get("enclosures") or []):
+        if str(l.get("type", "")).startswith("image") or (l.get("rel") == "enclosure" and _IMG_EXT.search(l.get("href", ""))):
+            cands.append((0, l.get("href")))
+    html = e.get("summary", "") or ""
+    for c in (e.get("content") or []):
+        html += c.get("value", "")
+    m = _IMG_SRC.search(html)
+    if m:
+        cands.append((0, m.group(1)))
+    for _, url in sorted(cands, key=lambda c: -c[0]):
+        if url and url.startswith("https://") and not re.search(r"pixel|1x1|spacer|feedburner|doubleclick", url, re.I):
+            return url
+    return None
+
+
 def parse_feed(raw: bytes, source: Source, now: datetime) -> list[Item]:
     try:
         parsed = feedparser.parse(raw)
@@ -66,7 +93,7 @@ def parse_feed(raw: bytes, source: Source, now: datetime) -> list[Item]:
         items.append(Item(title=title, url=url, summary=summary, source=source.name,
                           published=_date(e, now), region=source.region, continent=source.continent,
                           sector=source.sector, filter=source.filter,
-                          keywords_required=source.keywords_required))
+                          keywords_required=source.keywords_required, image=_image(e)))
     return items
 
 

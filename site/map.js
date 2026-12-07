@@ -4,8 +4,8 @@ import { DOTS, MAP_W, MAP_H, DOT_R, MAP_REGIONS } from "./map-data.js";
 // Label anchor per region (lon, lat).
 export const REGION_LABEL = {
   "north-america": [-100, 50], "latin-america": [-60, -12], "europe": [30, 56],
-  "mena": [18, 29], "sub-saharan-africa": [24, -8], "south-asia": [79, 15],
-  "east-asia": [112, 42], "sea-oceania": [133, -24],
+  "mena": [18, 29], "sub-saharan-africa": [24, -8], "south-asia": [70, 16],
+  "east-asia": [108, 44], "sea-oceania": [133, -24],
 };
 
 export const REGION_NAME = {
@@ -66,16 +66,16 @@ export function buildMap(svg, counts, onPick) {
     "east-asia": "East Asia", "sea-oceania": "SE Asia" };
   for (const region of MAP_REGIONS) {
     const [lo, la] = REGION_LABEL[region];
-    const txt = `Plate ${MAP_REGIONS.indexOf(region) + 1} · ${SHORT[region]} · ${counts[region] || 0}`;
+    const txt = `${SHORT[region]} · ${counts[region] || 0}`;
     const label = document.createElementNS(NS, "g");
     label.classList.add("label");
     label.dataset.region = region;
-    const w = 6 + txt.length * 2.15;
+    const w = 6 + txt.length * 2.75;
     const rect = document.createElementNS(NS, "rect");
-    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 3.6);
-    rect.setAttribute("width", w); rect.setAttribute("height", 7.2);
+    rect.setAttribute("x", X(lo) - w / 2); rect.setAttribute("y", Y(la) - 4.4);
+    rect.setAttribute("width", w); rect.setAttribute("height", 8.8);
     const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.1);
+    t.setAttribute("x", X(lo)); t.setAttribute("y", Y(la) + 1.4);
         t.textContent = txt;
     label.append(rect, t);
     label.addEventListener("click", () => onPick(region));

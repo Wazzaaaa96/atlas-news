@@ -42,6 +42,7 @@ class Item:
     sector: str | None = None
     filter: str | None = None
     keywords_required: bool = False
+    image: str | None = None
 
     def to_json(self) -> dict:
         d = asdict(self)

@@ -36,6 +36,7 @@ def headline_json(c: Cluster) -> dict:
     return {"title": lead.title, "url": lead.url, "summary": lead.summary, "source": lead.source,
             "published": max(i.published for i in c.items).isoformat(),
             "sources_count": len(c.sources), "continents": sorted(c.continents),
+            "image": c.image, "photo_source": c.image_item.source if c.image_item else None,
             "framings": [{"source": f.source, "region": f.region, "title": f.title, "url": f.url}
                          for f in c.framings()]}
 
@@ -43,7 +44,7 @@ def headline_json(c: Cluster) -> dict:
 def region_json(c: Cluster, region: str) -> dict:
     lead = c.lead
     return {"title": lead.title, "url": lead.url, "summary": lead.summary, "source": lead.source,
-            "published": lead.published.isoformat(), "sources_count": len(c.sources)}
+            "published": lead.published.isoformat(), "sources_count": len(c.sources), "image": c.image}
 
 
 def merge_health(prev: dict, current: dict, now: datetime) -> dict:

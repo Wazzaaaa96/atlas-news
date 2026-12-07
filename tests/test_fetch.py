@@ -63,3 +63,13 @@ def test_junk_titles_and_double_dash_datelines():
         assert _JUNK.search(t), t
     assert not _JUNK.search("Japan approves record defence budget")
     assert _DATELINE.sub("", "SEOUL, Dec. 7 (Yonhap) -- The won rose.") == "The won rose."
+
+
+def test_image_from_media_content_and_img_tag():
+    from pipeline.fetch import _image
+    assert _image({"media_content": [{"url": "https://x.com/a.jpg", "medium": "image", "width": "800"},
+                                     {"url": "https://x.com/small.jpg", "width": "100"}]}) == "https://x.com/a.jpg"
+    assert _image({"summary": '<p><img src="https://cdn.x.com/p.jpg"> text</p>'}) == "https://cdn.x.com/p.jpg"
+    assert _image({"media_thumbnail": [{"url": "http://insecure.com/a.jpg"}]}) is None
+    assert _image({"enclosures": [{"type": "image/jpeg", "href": "https://x.com/e.jpg"}]}) == "https://x.com/e.jpg"
+    assert _image({}) is None

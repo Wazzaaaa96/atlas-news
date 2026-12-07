@@ -99,7 +99,12 @@ function gazRow(s, { rank = null } = {}) {
   meta.append(el("b", null, s.source), document.createTextNode(` · ${reports(s.sources_count || 1)}`));
   if (s.published) meta.append(document.createTextNode(` · ${clock(s.published)}`));
   if (rank != null && s.headline_hours) meta.append(document.createTextNode(` · ${s.headline_hours} h in top stories`));
-  if (s.continents?.length) meta.append(document.createTextNode(" · "), squares(s.continents));
+  if (s.continents?.length) {
+    const c = el("span", "cont-count", `${s.continents.length} continents`);
+    const label = `Reported in ${s.continents.map((x) => CONTINENT_LABEL[x] || x).join(", ")}`;
+    c.title = label; c.setAttribute("aria-label", label);
+    meta.append(document.createTextNode(" · "), c);
+  }
   let d = null;
   if (s.framings?.length > 1) {
     d = el("details", "compare");
@@ -126,12 +131,22 @@ function leadStory(s) {
   if (s.continents?.length) m.append(document.createTextNode(" · "), squares(s.continents));
   left.append(m);
   const body = el("div", "lead-body");
+  if (/^https:\/\//.test(s.image || "")) {
+    const fig = el("figure", "lead-photo");
+    const img = document.createElement("img");
+    img.src = s.image; img.alt = ""; img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => { fig.remove(); box.classList.remove("has-photo"); });
+    fig.append(img, el("figcaption", null, `Photograph via ${s.photo_source || s.source}`));
+    body.append(fig);
+    box.classList.add("has-photo");
+  }
   body.append(left);
   if (s.framings?.length > 1) {
     const right = el("div", "lead-framings");
     right.append(el("p", "fell framings-title", "How other regions put it"));
     right.append(framingsList(s.framings.slice(0, 3)));
-    body.append(right);
+    (box.classList.contains("has-photo") ? left : body).append(right);
   }
   box.append(body);
   return box;
